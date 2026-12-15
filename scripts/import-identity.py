@@ -53,7 +53,6 @@ COPIES = {
     "logos/proposition-principale/favicon.ico": PUBLIC / "favicon.ico",
     "motifs/rose.svg": ASSETS / "motifs/rose.svg",
     "motifs/relevements.svg": ASSETS / "motifs/relevements.svg",
-    "motifs/ondes.svg": ASSETS / "motifs/ondes.svg",
 }
 ICONS = (
     "observatoire",
@@ -89,7 +88,9 @@ def main(identity: Path) -> None:
         font = TTFont(identity / "typographies/fonts" / f"{origin}.ttf")
         font.flavor = "woff2"
         font.save(target)
-        shutil.copyfile(identity / "licenses" / f"{origin}.txt", folder / f"{name}-OFL.txt")
+        licence = (identity / "licenses" / f"{origin}.txt").read_text(encoding="utf-8")
+        # Published with the interface: the licence of a font has to accompany it.
+        (PUBLIC.parent / "licences" / f"{name}-OFL.txt").write_text(licence, "utf-8", newline="\n")
         print(f"{origin}.ttf -> {target.relative_to(ROOT)} ({target.stat().st_size // 1024} Ko)")
 
     for origin, target in COPIES.items():

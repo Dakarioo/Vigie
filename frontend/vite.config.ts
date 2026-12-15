@@ -14,6 +14,8 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     target: "es2023",
     reportCompressedSize: true,
+    // The licences of the bundled libraries are distributed with them.
+    license: { fileName: "licences/bibliotheques.txt" },
   },
   server: {
     host: "127.0.0.1",

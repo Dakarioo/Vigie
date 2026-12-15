@@ -12,6 +12,14 @@ const External = ({ path = "", children }: { path?: string; children: string }) 
   </a>
 );
 
+/** Distributed with the package, next to what they cover. */
+const LICENCES = [
+  ["Licence de Cinzel", "cinzel-OFL.txt"],
+  ["Licence de Source Sans 3", "source-sans-3-OFL.txt"],
+  ["Licence d'IBM Plex Mono", "ibm-plex-mono-OFL.txt"],
+  ["Licences des bibliothèques JavaScript", "bibliotheques.txt"],
+] as const;
+
 export function AboutPage() {
   const { data: info } = useQuery(queries.info());
   return (
@@ -74,6 +82,15 @@ export function AboutPage() {
               Les polices Cinzel, Source Sans 3 et IBM Plex Mono sont distribuées sous licence SIL
               Open Font License 1.1 et servies par l'application.
             </p>
+            <ul className="rows">
+              {LICENCES.map(([label, file]) => (
+                <li key={file}>
+                  <a href={`/licences/${file}`} target="_blank" rel="noreferrer">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Panel>
         </div>
       </div>

@@ -278,7 +278,7 @@ function Breakdown({
   counts: Record<string, number> | undefined;
 }) {
   const found = Object.entries(names).filter(([key]) => counts?.[key]);
-  return <>{found.map(([key, label]) => `${label} ${counts?.[key]}`).join(", ") || "aucun"}</>;
+  return <>{found.map(([key, label]) => `${label}\u00a0${counts?.[key]}`).join(", ") || "aucun"}</>;
 }
 
 /** « Horizon dégagé » needs evidence: without any verification, nothing is known. */

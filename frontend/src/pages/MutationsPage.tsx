@@ -156,7 +156,7 @@ function Result({
         label="Écarts constatés"
         items={[
           { label: "Champs modifiés", value: changed, tone: changed ? "warning" : undefined },
-          { label: "Champs ajoutés", value: added, tone: added ? "success" : undefined },
+          { label: "Champs ajoutés", value: added, tone: added ? "info" : undefined },
           { label: "Champs supprimés", value: removed, tone: removed ? "error" : undefined },
           {
             label: "Premier constat",
