@@ -9,6 +9,7 @@ import socket
 import webbrowser
 from collections.abc import Callable, Iterator
 from types import FrameType
+from typing import Any
 
 import uvicorn
 
@@ -66,6 +67,21 @@ def _bind(port: int) -> socket.socket:
     return listener
 
 
+def ignore_closed_pages(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    """A page closed by the browser is not an error of Vigie.
+
+    On Windows, asyncio reports it with a traceback while it ends the connection.
+    Every other error is still reported.
+    """
+    callback = getattr(context.get("handle"), "_callback", None)
+    if (
+        isinstance(context.get("exception"), ConnectionResetError)
+        and getattr(callback, "__name__", "") == "_call_connection_lost"
+    ):
+        return
+    loop.default_exception_handler(context)
+
+
 async def serve(
     settings: Settings,
     *,
@@ -85,6 +101,7 @@ async def serve(
         runtime = Runtime(engine)
         app = create_app(engine, session, port, runtime=runtime, dev_origin=dev_origin)
         loop = asyncio.get_running_loop()
+        loop.set_exception_handler(ignore_closed_pages)
         ending: set[asyncio.Task[None]] = set()
 
         def end_streams() -> None:

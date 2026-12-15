@@ -105,3 +105,24 @@ async def test_a_busy_port_is_explained(settings):
         busy.listen()
         with pytest.raises(StorageError, match="déjà utilisé"):
             await serve(settings, port=busy.getsockname()[1])
+
+
+async def test_only_a_page_closed_by_the_browser_is_silent(caplog):
+    class Transport:
+        def _call_connection_lost(self, error: Exception) -> None:
+            raise error
+
+        def other(self, error: Exception) -> None:
+            raise error
+
+    loop = asyncio.get_running_loop()
+    loop.set_exception_handler(launcher.ignore_closed_pages)
+    transport = Transport()
+    loop.call_soon(transport._call_connection_lost, ConnectionResetError())
+    await asyncio.sleep(0)
+    assert caplog.records == []
+
+    loop.call_soon(transport._call_connection_lost, ValueError("unexpected"))
+    loop.call_soon(transport.other, ConnectionResetError())
+    await asyncio.sleep(0)
+    assert len(caplog.records) == 2
