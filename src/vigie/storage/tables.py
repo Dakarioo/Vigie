@@ -290,3 +290,27 @@ class MonitoringGapRow(Base):
     started_at: Mapped[datetime]
     ended_at: Mapped[datetime]
     missed_checks: Mapped[int]
+
+
+class MonitorSessionRow(Base):
+    """One period of continuous monitoring. At most one is active per database."""
+
+    __tablename__ = "monitor_sessions"
+    __table_args__ = (
+        CheckConstraint("kind IN ('cli','app','library')", name="kind"),
+        Index(
+            "uq_monitor_sessions_active",
+            "active",
+            unique=True,
+            sqlite_where=text("active = 1"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(16))
+    active: Mapped[bool]
+    started_at: Mapped[datetime] = mapped_column(index=True)
+    heartbeat_at: Mapped[datetime]
+    stopped_at: Mapped[datetime | None]
+    stop_reason: Mapped[str | None] = mapped_column(String(16))

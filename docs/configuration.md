@@ -24,7 +24,7 @@ Les durées s'écrivent en secondes ou avec une unité : `30s`, `5m`, `1h`, `7d`
 | `max_response_size_mb` | 10 | jusqu'à 500 | Taille maximale, avant et après décompression |
 | `max_redirects` | 5 | 0 à 20 | Redirections suivies |
 | `retention_days` | 90 | 1 à 3650 | Conservation des résultats |
-| `user_agent` | `Vigie/0.1` | 200 caractères | Identification auprès des sources |
+| `user_agent` | `Vigie/0.2` | 200 caractères | Identification auprès des sources |
 | `log_file` | `data/logs/vigie.log` | | Logs JSON, 5 archives de 2 Mo. `null` pour désactiver |
 | `log_level` | `INFO` | | `DEBUG`, `INFO`, `WARNING` ou `ERROR` |
 | `demo_server_port` | aucun | 1024 à 65535 | Autorise `127.0.0.1` sur ce port, pour la démonstration |

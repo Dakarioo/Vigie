@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from vigie.errors import NotFoundError
@@ -26,6 +26,7 @@ from vigie.storage.tables import (
     IncidentRow,
     MetricRow,
     MonitoringGapRow,
+    MonitorSessionRow,
     SchemaBaselineRow,
     SchemaChangeRow,
     SchemaVersionRow,
@@ -106,27 +107,25 @@ class Repository:
             query = query.where(CheckRunRow.started_at < until)
         if limit:
             query = query.limit(limit)
-        return [_to_result(row, name) for row, name in self.session.execute(query)]
+        return [to_result(row, name) for row, name in self.session.execute(query)]
 
     def latest_runs(self) -> dict[str, CheckResult]:
         """Last verification of every source."""
-        rank = (
-            func.row_number()
-            .over(
-                partition_by=CheckRunRow.source_id,
-                order_by=(CheckRunRow.started_at.desc(), CheckRunRow.id.desc()),
-            )
-            .label("rank")
+        latest = (
+            select(CheckRunRow.id)
+            .where(CheckRunRow.source_id == SourceRow.id)
+            .order_by(CheckRunRow.started_at.desc(), CheckRunRow.id.desc())
+            .limit(1)
+            .correlate(SourceRow)
+            .scalar_subquery()
         )
-        latest = select(CheckRunRow.id, rank).subquery()
         query = (
             select(CheckRunRow, SourceRow.name)
             .join(SourceRow)
-            .join(latest, latest.c.id == CheckRunRow.id)
-            .where(latest.c.rank == 1)
+            .where(CheckRunRow.id.in_(select(latest).select_from(SourceRow)))
             .options(selectinload(CheckRunRow.metrics), selectinload(CheckRunRow.schema_version))
         )
-        return {row.source_id: _to_result(row, name) for row, name in self.session.execute(query)}
+        return {row.source_id: to_result(row, name) for row, name in self.session.execute(query)}
 
     # Schemas
 
@@ -269,17 +268,7 @@ class Repository:
             query = query.where(SchemaChangeRow.detected_at >= since)
         if limit:
             query = query.limit(limit)
-        return [
-            SchemaMutation.model_validate(
-                {
-                    **row.payload,
-                    "id": row.id,
-                    "source_id": row.source_id,
-                    "detected_at": row.detected_at,
-                }
-            )
-            for row in self.session.scalars(query)
-        ]
+        return [to_mutation(row) for row in self.session.scalars(query)]
 
     # Incidents
 
@@ -356,6 +345,9 @@ class Repository:
                 IncidentRow.resolved_at < before,
             ),
             "monitoring_gaps": delete(MonitoringGapRow).where(MonitoringGapRow.ended_at < before),
+            "monitor_sessions": delete(MonitorSessionRow).where(
+                MonitorSessionRow.active.is_(False), MonitorSessionRow.stopped_at < before
+            ),
             "schema_versions": delete(SchemaVersionRow).where(
                 SchemaVersionRow.last_seen_at < before, SchemaVersionRow.id.not_in(protected)
             ),
@@ -373,8 +365,23 @@ def to_incident(row: IncidentRow) -> Incident:
     return Incident(**values, events=[IncidentEvent.model_validate(event) for event in row.events])
 
 
+def to_mutation(row: SchemaChangeRow) -> SchemaMutation:
+    return SchemaMutation.model_validate(
+        {
+            **row.payload,
+            "id": row.id,
+            "source_id": row.source_id,
+            "detected_at": row.detected_at,
+            "last_seen_at": row.last_seen_at,
+            "active": row.active,
+        }
+    )
+
+
 def _mutation_payload(mutation: SchemaMutation) -> dict[str, Any]:
-    return mutation.model_dump(mode="json", exclude={"id", "source_id", "detected_at"})
+    return mutation.model_dump(
+        mode="json", exclude={"id", "source_id", "detected_at", "last_seen_at", "active"}
+    )
 
 
 def _mutation_row(mutation: SchemaMutation, run_id: str | None, *, active: bool) -> SchemaChangeRow:
@@ -393,7 +400,7 @@ def _mutation_row(mutation: SchemaMutation, run_id: str | None, *, active: bool)
     )
 
 
-def _to_result(row: CheckRunRow, source_name: str) -> CheckResult:
+def to_result(row: CheckRunRow, source_name: str) -> CheckResult:
     metrics = [Metric.model_validate(metric) for metric in row.metrics]
     return CheckResult.model_validate(
         {

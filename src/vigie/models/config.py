@@ -295,7 +295,7 @@ class Settings(ConfigModel):
     max_response_size_mb: float = Field(10, gt=0, le=500)
     max_redirects: int = Field(5, ge=0, le=20)
     retention_days: int = Field(90, ge=1, le=3650)
-    user_agent: str = Field("Vigie/0.1", min_length=1, max_length=200)
+    user_agent: str = Field("Vigie/0.2", min_length=1, max_length=200)
     log_file: str | None = "data/logs/vigie.log"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # Authorizes 127.0.0.1 on this port only, for the local demonstration server.

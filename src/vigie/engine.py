@@ -52,6 +52,7 @@ from vigie.models.results import (
     IncidentChange,
     Metric,
     MonitoringGap,
+    ProbeResult,
     SchemaBaseline,
     SchemaMutation,
     SchemaSnapshot,
@@ -187,6 +188,43 @@ class VigieEngine:
             return await self._check(run)
         finally:
             self._running.discard(source_id)
+
+    async def probe(self, source: SourceConfig) -> ProbeResult:
+        """Try a configuration without recording anything. The network protections still apply."""
+        effective = await asyncio.to_thread(self.registry.resolve, source)
+        collection = await self.collector.collect(effective, None)
+        payload, observation = collection.payload, None
+        if payload is not None:
+            observation = await asyncio.to_thread(analyze_payload, effective, payload)
+        outcome, error = outcome_for(collection.error), collection.error
+        message = collection.message
+        if observation is not None and not observation.valid:
+            outcome = Outcome.AVAILABLE_INVALID
+            error, message = observation.error, observation.message
+        snapshot = observation.snapshot if observation else None
+        return ProbeResult(
+            outcome=outcome,
+            error=error,
+            message=message,
+            http_status=collection.http_status,
+            latency_ms=payload.latency_ms if payload else None,
+            final_url=collection.final_url,
+            response_bytes=len(payload.body) if payload else None,
+            record_count=observation.record_count if observation else None,
+            records_path=observation.records_path if observation else None,
+            announced_total=observation.announced_total if observation else None,
+            data_timestamp=observation.data_timestamp if observation else None,
+            notes=[
+                note
+                for note in (
+                    *(observation.notes if observation else ()),
+                    observation.schema_issue if observation else None,
+                    observation.timestamp_issue if observation else None,
+                )
+                if note
+            ],
+            fields=snapshot.fields if snapshot else [],
+        )
 
     async def _check(self, run: _Run) -> CheckResult:
         source = run.source

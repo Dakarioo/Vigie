@@ -43,6 +43,13 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep)
 
 
+class _PlainDumper(yaml.SafeDumper):
+    """The loader refuses aliases, hence repeated objects are written in full."""
+
+    def ignore_aliases(self, data: Any) -> bool:
+        return True
+
+
 def parse_config(text: str) -> ConfigFile:
     try:
         content = yaml.load(text, Loader=_StrictLoader)  # noqa: S506 - subclass of SafeLoader
@@ -74,6 +81,13 @@ def _check_protocols(config: ConfigFile) -> None:
             problems.extend(f"sources.{source.id}.{detail}" for detail in error.details)
     if problems:
         raise ConfigurationError("Configuration invalide.", problems)
+
+
+def dump_config(content: dict[str, Any]) -> str:
+    """Readable YAML, accepted as is by ``parse_config``."""
+    return yaml.dump(
+        content, Dumper=_PlainDumper, sort_keys=False, allow_unicode=True, default_flow_style=False
+    )
 
 
 def load_config(path: str | Path) -> ConfigFile:

@@ -27,6 +27,7 @@ from vigie.models.config import Settings
 from vigie.models.enums import IncidentState
 from vigie.models.results import CheckResult, Incident
 from vigie.reporting.labels import format_date, format_ms
+from vigie.scheduling.lease import MonitorKind
 from vigie.scheduling.service import MonitoringService
 from vigie.storage.repository import Repository
 from vigie.utils.clock import utc_now
@@ -72,7 +73,7 @@ async def watch_sources(
 
     own_stop = stop or asyncio.Event()
     async with VigieEngine.open(settings) as engine:
-        service = MonitoringService(engine, on_result=on_result)
+        service = MonitoringService(engine, on_result=on_result, kind=MonitorKind.CLI)
         with stop_on_signals(own_stop):
             if interactive:
                 await _with_dashboard(console, engine, service, results, own_stop)

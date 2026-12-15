@@ -123,3 +123,37 @@ def redact_url(url: str) -> str:
     except ValueError:
         return MASK
     return urlunsplit((parts.scheme, parts.netloc.rsplit("@", 1)[-1], parts.path, query, ""))
+
+
+_SCHEMES = ("bearer", "basic", "token", "apikey", "digest")
+
+
+def _keep_references(value: str) -> str:
+    """Keep ``${VARIABLE}`` references and authentication schemes, mask everything else."""
+    parts, position = [], 0
+    for match in _REFERENCE.finditer(value):
+        parts += [value[position : match.start()], match.group(0)]
+        position = match.end()
+    parts.append(value[position:])
+    return "".join(
+        part if not part.strip() or index % 2 or part.strip().lower() in _SCHEMES else MASK
+        for index, part in enumerate(parts)
+    )
+
+
+def shareable_header(name: str, value: str) -> str:
+    """Header value that can be displayed or exported."""
+    return _keep_references(value) if is_sensitive(name) else value
+
+
+def shareable_url(url: str) -> str:
+    """URL that can be edited or exported: references are kept, literal secrets are masked."""
+    parts = urlsplit(url)
+    if not any(is_sensitive(name) for name, _ in parse_qsl(parts.query, keep_blank_values=True)):
+        return url
+    query = "&".join(
+        f"{quote(name)}="
+        + (_keep_references(value) if value and is_sensitive(name) else quote(value, safe="${}:,/"))
+        for name, value in parse_qsl(parts.query, keep_blank_values=True)
+    )
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))

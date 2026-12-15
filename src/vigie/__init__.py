@@ -14,7 +14,7 @@ from vigie.models.results import (
     SchemaSnapshot,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # A library stays silent until the application configures logging.
 logging.getLogger("vigie").addHandler(logging.NullHandler())

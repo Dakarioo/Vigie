@@ -6,6 +6,8 @@ service resumes from the last verification of each source:
 * a source whose next verification is still ahead keeps its schedule;
 * a late source is checked once, whatever the number of missed verifications;
 * late sources are spread over a short period instead of starting all at once.
+
+Only one service can work on a database at a time, see ``lease``.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ from vigie.errors import NotFoundError, VigieError
 from vigie.models.config import DEFAULT_INTERVAL_SECONDS, SourceConfig
 from vigie.models.enums import Trigger
 from vigie.models.results import CheckResult
+from vigie.scheduling.lease import HEARTBEAT_SECONDS, MonitorKind, MonitorLease
 from vigie.storage.repository import Repository
 from vigie.utils.logs import log_event
 
@@ -34,6 +37,7 @@ ResultListener = Callable[[CheckResult], None]
 
 _RELOAD_JOB = "vigie:reload"
 _PURGE_JOB = "vigie:purge"
+_HEARTBEAT_JOB = "vigie:heartbeat"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +58,8 @@ class MonitoringService:
         reload_seconds: float = 30,
         catch_up_spread_seconds: float = 30,
         shutdown_grace_seconds: float = 10,
+        heartbeat_seconds: float = HEARTBEAT_SECONDS,
+        kind: MonitorKind = MonitorKind.LIBRARY,
     ) -> None:
         self._engine = engine
         self._on_result = on_result
@@ -69,17 +75,27 @@ class MonitoringService:
         self._sources: dict[str, tuple[SourceConfig, float]] = {}
         self._tasks: set[asyncio.Task[None]] = set()
         self._active = False
+        self._ending: asyncio.Task[None] | None = None
+        self._heartbeat_seconds = heartbeat_seconds
+        self._lease = MonitorLease(engine.database, engine.clock, kind)
         self.started = False
+        # Set once the service no longer works, whether it was asked to stop or not.
+        self.ended = asyncio.Event()
 
     async def run(self, stop: asyncio.Event) -> None:
         """Monitor until ``stop`` is set, then finish or cancel the work in progress."""
         await self.start()
+        waiting = [asyncio.create_task(event.wait()) for event in (stop, self.ended)]
         try:
-            await stop.wait()
+            await asyncio.wait(waiting, return_when=asyncio.FIRST_COMPLETED)
         finally:
+            for task in waiting:
+                task.cancel()
             await self.stop()
 
     async def start(self) -> None:
+        """Raise ``ConflictError`` when another service already monitors this database."""
+        await asyncio.to_thread(self._lease.acquire)
         self._active = True
         self._scheduler.start(paused=True)
         await self.reload()
@@ -91,6 +107,9 @@ class MonitoringService:
             IntervalTrigger(days=1),
             id=_PURGE_JOB,
             next_run_time=self._engine.clock(),
+        )
+        self._scheduler.add_job(
+            self._heartbeat, IntervalTrigger(seconds=self._heartbeat_seconds), id=_HEARTBEAT_JOB
         )
         self._scheduler.resume()
         self.started = True
@@ -112,7 +131,24 @@ class MonitoringService:
         self._scheduler.shutdown(wait=False)
         await asyncio.sleep(0)  # APScheduler stops during the next loop iteration
         self.started = False
+        try:
+            await asyncio.to_thread(self._lease.release)
+        except VigieError as error:
+            # The session expires by itself: stopping must not fail for that reason.
+            log_event(logger, logging.ERROR, "service.release_failed", reason=error.message)
+        self.ended.set()
         log_event(logger, logging.INFO, "service.stopped", interrupted=len(pending) and len(late))
+
+    async def _heartbeat(self) -> None:
+        try:
+            kept = await asyncio.to_thread(self._lease.renew)
+        except VigieError as error:
+            log_event(logger, logging.ERROR, "service.heartbeat_failed", reason=error.message)
+            return
+        if not kept and self._active:
+            log_event(logger, logging.ERROR, "service.lease_lost")
+            # In a separate task: stopping cancels the jobs of the scheduler, this one included.
+            self._ending = asyncio.create_task(self.stop())
 
     async def reload(self) -> None:
         """Align the schedule with the stored sources, modified or not by another process."""

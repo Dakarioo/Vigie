@@ -121,6 +121,29 @@ def flatten_protocol(
     return merged
 
 
+def resolve_protocol(identifier: str, protocols: Mapping[str, ProtocolConfig]) -> ProtocolConfig:
+    """Protocol with every value filled in, inherited and default ones included."""
+    merged = flatten_protocol(identifier, protocols)
+    own = protocols[identifier]
+    try:
+        return ProtocolConfig.model_validate(
+            {
+                "id": own.id,
+                "name": own.name,
+                "description": own.description,
+                "extends": own.extends,
+                "interval_seconds": merged.get("interval_seconds"),
+                "checks": ChecksConfig.model_validate(merged["checks"]).model_dump(),
+                "retry": RetryConfig.model_validate(merged["retry"]).model_dump(),
+            }
+        )
+    except ValidationError as error:
+        raise ConfigurationError(
+            f"Le protocole « {identifier} » est incohérent avec celui qu'il étend.",
+            describe_errors(error),
+        ) from None
+
+
 def resolve_source(
     source: SourceConfig, protocols: Mapping[str, ProtocolConfig], settings: Settings
 ) -> SourceConfig:

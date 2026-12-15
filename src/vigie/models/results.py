@@ -95,6 +95,8 @@ class SchemaMutation(ResultModel):
     current: dict[str, Any] = Field(default_factory=dict)
     severity: Severity
     hypothesis: bool = False
+    last_seen_at: datetime | None = Field(None, description="Last verification showing it.")
+    active: bool = Field(False, description="Gap with the reference that still lasts.")
     description: str
     potential_impact: str
     recommendation: str
@@ -185,6 +187,24 @@ class CheckResult(ResultModel):
 
     def metric(self, name: str) -> float | None:
         return next((metric.value for metric in self.metrics if metric.name == name), None)
+
+
+class ProbeResult(ResultModel):
+    """Single trial of a configuration. Nothing is recorded."""
+
+    outcome: Outcome
+    error: ErrorKind | None = None
+    message: str = ""
+    http_status: int | None = None
+    latency_ms: float | None = None
+    final_url: str | None = None
+    response_bytes: int | None = None
+    record_count: int | None = None
+    records_path: str | None = None
+    announced_total: int | None = None
+    data_timestamp: datetime | None = None
+    notes: list[str] = Field(default_factory=list)
+    fields: list[FieldProfile] = Field(default_factory=list)
 
 
 class SchemaBaseline(ResultModel):

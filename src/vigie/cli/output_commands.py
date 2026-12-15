@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
 import typer
 
-from vigie.analytics.history import aggregate, summarize
 from vigie.cli.context import opened, period_start, stderr, stdout
 from vigie.cli.french import FrenchCommand
 from vigie.cli.monitoring_commands import PeriodOption
@@ -16,8 +14,7 @@ from vigie.cli.render import plain
 from vigie.cli.source_commands import SourceId
 from vigie.errors import StorageError
 from vigie.reporting.exports import Dataset, export_csv, export_json
-from vigie.reporting.markdown import render_report
-from vigie.storage.repository import Repository
+from vigie.reporting.markdown import build_report
 from vigie.utils.clock import utc_now
 
 OutputOption = Annotated[
@@ -52,23 +49,10 @@ def report(
 ) -> None:
     """Produire le rapport Markdown d'une source."""
     start, end = period_start(period), utc_now()
-    by: Literal["hour", "day", "week"] = "day"
-    if end - start <= timedelta(days=2):
-        by = "hour"
-    elif end - start > timedelta(days=60):
-        by = "week"
     with opened(ctx) as engine:
         source = engine.registry.get(source_id).effective
         with engine.database.read() as session:
-            repository = Repository(session)
-            content = render_report(
-                source,
-                summarize(session, source, start, end),
-                aggregate(session, source, start, end, by),
-                repository.active_baseline(source_id),
-                repository.mutations(source_id, active_only=True),
-                repository.incidents(source_id, since=start),
-            )
+            content = build_report(session, source, start, end)
     _write(content, output)
 
 

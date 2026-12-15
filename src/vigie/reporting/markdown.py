@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 
+from sqlalchemy.orm import Session
+
+from vigie.analytics.history import Bucket, aggregate, summarize
 from vigie.models.config import SourceConfig
 from vigie.models.enums import IncidentState
 from vigie.models.results import (
@@ -24,6 +28,7 @@ from vigie.reporting.labels import (
     format_ratio,
 )
 from vigie.security.secrets import redact_url
+from vigie.storage.repository import Repository
 from vigie.utils.durations import format_duration
 from vigie.utils.text import clean
 
@@ -47,6 +52,24 @@ def percentile_label(value: float | None, reliable: bool, minimum: int) -> str:
     if value is None or reliable:
         return format_ms(value)
     return f"{format_ms(value)} (indicatif, moins de {minimum} mesures)"
+
+
+def build_report(session: Session, source: SourceConfig, start: datetime, end: datetime) -> str:
+    """Report of a source over a period, with a step adapted to its length."""
+    by: Bucket = "day"
+    if end - start <= timedelta(days=2):
+        by = "hour"
+    elif end - start > timedelta(days=60):
+        by = "week"
+    repository = Repository(session)
+    return render_report(
+        source,
+        summarize(session, source, start, end),
+        aggregate(session, source, start, end, by),
+        repository.active_baseline(source.id),
+        repository.mutations(source.id, active_only=True),
+        repository.incidents(source.id, since=start),
+    )
 
 
 def render_report(
