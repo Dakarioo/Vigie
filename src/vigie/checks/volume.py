@@ -13,6 +13,7 @@ from vigie.checks.base import CheckEvaluation, Defect, RuleOutcome, evaluation
 from vigie.collectors.observation import Observation
 from vigie.models.config import VolumeCheckConfig
 from vigie.models.enums import CheckStatus, IncidentCategory
+from vigie.utils.text import format_percent
 
 _RECOMMENDATION = (
     "Vérifier l'exhaustivité de la source. Si ce volume est normal, "
@@ -91,7 +92,7 @@ def check_volume(
             apply(
                 "volume.decrease",
                 "Baisse anormale du volume",
-                f"{change}, soit une baisse de {-percent:.1f} %."
+                f"{change}, soit une baisse de {format_percent(-percent)}."
                 if breach and percent is not None
                 else None,
             )
@@ -100,7 +101,7 @@ def check_volume(
             apply(
                 "volume.increase",
                 "Hausse anormale du volume",
-                f"{change}, soit une hausse de {percent:.1f} %." if breach else None,
+                f"{change}, soit une hausse de {format_percent(percent)}." if breach else None,
             )
 
     details = {
@@ -120,5 +121,7 @@ def check_volume(
     elif variation is not None and variation.percent is None:
         message += f", référence nulle ({variation.absolute:+g})."
     elif variation is not None:
-        message += f" ({variation.percent:+.1f} % par rapport à la référence)."
+        message += (
+            f" ({format_percent(variation.percent, signed=True)} par rapport à la référence)."
+        )
     return evaluation(category, CheckStatus.OK, message, rules, **details)

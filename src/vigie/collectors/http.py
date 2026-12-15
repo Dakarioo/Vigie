@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from http.cookiejar import CookieJar, DefaultCookiePolicy
 from urllib.parse import urljoin, urlsplit
 
+import anyio.lowlevel
 import httpcore
 import httpx
 
@@ -164,6 +165,9 @@ class HttpCollector:
         self, source: SourceConfig, validators: Validators | None = None
     ) -> CollectionResult:
         """Run the attempts allowed by the retry policy. Never raises for a source failure."""
+        # AnyIO loads its backend on first use (tens of milliseconds): do it before
+        # starting the clock, otherwise the first latency would be overestimated.
+        await anyio.lowlevel.checkpoint()
         result = CollectionResult()
         secrets = referenced_values([source.url, *source.headers.values()], self._env)
         try:

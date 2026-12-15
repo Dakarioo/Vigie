@@ -13,6 +13,11 @@ def slugify(value: str) -> str:
     return _SLUG.sub("-", ascii_text.lower()).strip("-")[:63].strip("-")
 
 
+def format_percent(value: float, *, signed: bool = False) -> str:
+    """French percentage: one decimal, comma as separator."""
+    return f"{value:{'+' if signed else ''}.1f} %".replace(".", ",")
+
+
 def clean(value: object, limit: int = 300) -> str:
     """Neutralize control characters (terminal escape sequences) and bound the length."""
     text = "".join(
