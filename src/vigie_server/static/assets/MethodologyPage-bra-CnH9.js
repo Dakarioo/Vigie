@@ -1,4 +1,4 @@
-import{et as e,ot as t,rt as n,st as r,w as i}from"./index-CSoFhquZ.js";import{n as a}from"./project-BmOey3Z-.js";var o=r(t(),1),s=`# Méthodologie
+import{et as e,ot as t,rt as n,st as r,w as i}from"./index-jdxKYEO6.js";import{n as a}from"./project-BmOey3Z-.js";var o=r(t(),1),s=`# Méthodologie
 
 Ce document définit ce que Vigie mesure, comment une alerte est décidée et ce que les résultats ne
 permettent pas d'affirmer. Les valeurs par défaut et leur réglage sont dans

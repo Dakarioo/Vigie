@@ -168,14 +168,15 @@ export const test = base.extend<Fixtures>({
   },
   /** Errors of the page. A journey that expects one removes it from the list. */
   problems: [
-    async ({ page }, provide) => {
+    // Depends on the server so that the page is judged before its server is stopped.
+    async ({ page, vigie }, provide) => {
       const problems: string[] = [];
       page.on("console", (message) => {
         if (message.type() === "error") problems.push(message.text());
       });
       page.on("pageerror", (error) => problems.push(error.message));
       await provide(problems);
-      expect(problems).toEqual([]);
+      expect(problems, `errors in the page, server output: ${vigie.output}`).toEqual([]);
     },
     { auto: true },
   ],

@@ -157,7 +157,8 @@ test("5. explores the demonstration without touching the sources of the user", a
   await page.getByRole("button", { name: "Quitter", exact: true }).click();
   await expect(page).toHaveURL(`${vigie.origin}/observatoire`);
   await page.getByRole("link", { name: "Sources" }).click();
-  await expect(page.getByRole("link", { name: "Ma source" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sources" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ma source", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Marées" })).toHaveCount(0);
   expect(source.hits).toBe(0);
 });

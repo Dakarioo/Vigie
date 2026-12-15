@@ -7,16 +7,14 @@ import { Dialog } from "../../components/Dialog";
 import { ErrorNotice } from "../../components/states";
 import { useToast } from "../../components/Toast";
 import { Button } from "../../components/ui";
+import { useEndDemo } from "./DemoGate";
 
 /** Always visible: nobody should take simulated sources for their own. */
 export function DemoBar() {
   const { data: demo } = useQuery(queries.demo());
   const [open, setOpen] = useState(false);
   const toast = useToast();
-  const reset = useAction(actions.resetDemo, { setData: ["demo"] });
-  const leave = useAction(actions.stopDemo, {
-    onSuccess: () => window.location.assign("/observatoire"),
-  });
+  const end = useEndDemo();
   const event = useAction(actions.demoEvent, {
     setData: ["demo"],
     onSuccess: () => toast("La source simulée a changé et le moteur vient de l'observer.", "info"),
@@ -37,12 +35,8 @@ export function DemoBar() {
         <Button onClick={() => setOpen(true)} disabled={demo?.state !== "ready"}>
           Provoquer un événement
         </Button>
-        <Button busy={reset.isPending} onClick={() => reset.mutate()}>
-          Réinitialiser
-        </Button>
-        <Button busy={leave.isPending} onClick={() => leave.mutate()}>
-          Quitter
-        </Button>
+        <Button onClick={() => end("reset")}>Réinitialiser</Button>
+        <Button onClick={() => end("leave")}>Quitter</Button>
       </div>
       {open && demo && (
         <Dialog title="Provoquer un événement" onClose={() => setOpen(false)}>
