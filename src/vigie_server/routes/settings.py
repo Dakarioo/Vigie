@@ -25,7 +25,7 @@ def protocols(workspace: WorkspaceDep) -> list[ProtocolView]:
 @router.get("/protocols/{protocol_id}", tags=["protocols"], operation_id="get_protocol")
 def protocol(workspace: WorkspaceDep, protocol_id: str) -> ProtocolView:
     for view in protocol_views(workspace):
-        if view.config.id == protocol_id:
+        if view.effective.id == protocol_id:
             return view
     raise NotFoundError(f"Le protocole « {protocol_id} » n'existe pas.")
 

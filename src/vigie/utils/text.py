@@ -13,6 +13,12 @@ def slugify(value: str) -> str:
     return _SLUG.sub("-", ascii_text.lower()).strip("-")[:63].strip("-")
 
 
+def fold(value: str) -> str:
+    """Form used to search and sort: without case nor accents, as in a French directory."""
+    decomposed = unicodedata.normalize("NFKD", value)
+    return "".join(char for char in decomposed if not unicodedata.combining(char)).casefold()
+
+
 def format_percent(value: float, *, signed: bool = False) -> str:
     """French percentage: one decimal, comma as separator."""
     return f"{value:{'+' if signed else ''}.1f} %".replace(".", ",")

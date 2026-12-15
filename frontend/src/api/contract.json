@@ -1,0 +1,210 @@
+{
+  "labels": {
+    "outcomes": {
+      "available": "Disponible",
+      "available_invalid": "Contenu invalide",
+      "unavailable": "Indisponible",
+      "not_performed": "Non vérifiée",
+      "unknown": "Résultat inconnu"
+    },
+    "checkStatuses": {
+      "ok": "Conforme",
+      "warning": "Attention",
+      "failed": "Anomalie",
+      "not_evaluable": "Non évaluable"
+    },
+    "categories": {
+      "availability": "Disponibilité",
+      "latency": "Latence",
+      "schema": "Structure",
+      "volume": "Volumétrie",
+      "freshness": "Fraîcheur",
+      "content": "Contenu"
+    },
+    "severities": {
+      "info": "Information",
+      "low": "Faible",
+      "medium": "Moyenne",
+      "high": "Élevée",
+      "critical": "Critique"
+    },
+    "incidentStates": {
+      "open": "Ouvert",
+      "acknowledged": "Acquitté",
+      "resolved": "Résolu"
+    },
+    "incidentEvents": {
+      "opened": "Ouverture",
+      "severity_changed": "Changement de gravité",
+      "acknowledged": "Acquittement",
+      "reopened": "Réouverture",
+      "resolved": "Résolution"
+    },
+    "errors": {
+      "connection": "Connexion impossible",
+      "timeout": "Délai dépassé",
+      "dns": "Erreur DNS",
+      "tls": "Erreur TLS",
+      "http_status": "Erreur HTTP",
+      "protocol": "Réponse HTTP invalide",
+      "too_large": "Réponse trop volumineuse",
+      "too_many_redirects": "Trop de redirections",
+      "unexpected_format": "Format inattendu",
+      "unreadable": "Réponse illisible",
+      "blocked_destination": "Destination refusée",
+      "blocked_redirect": "Redirection refusée",
+      "configuration": "Configuration incomplète",
+      "overlap": "Vérification déjà en cours",
+      "deferred": "Attente demandée par la source",
+      "interrupted": "Vérification interrompue"
+    },
+    "contentStates": {
+      "first_observation": "Première observation",
+      "unchanged": "Contenu identique",
+      "data_changed": "Données modifiées",
+      "structure_changed": "Structure modifiée"
+    },
+    "triggers": {
+      "manual": "Manuelle",
+      "scheduled": "Planifiée"
+    },
+    "origins": {
+      "initial": "Initiale",
+      "approved": "Approuvée"
+    },
+    "mutations": {
+      "field_added": "Champ ajouté",
+      "field_removed": "Champ supprimé",
+      "field_discovered": "Champ découvert",
+      "type_added": "Type supplémentaire",
+      "type_removed": "Type disparu",
+      "type_changed": "Type modifié",
+      "structure_changed": "Structure modifiée",
+      "nullability_changed": "Valeurs nulles",
+      "presence_changed": "Présence modifiée",
+      "column_order_changed": "Ordre des colonnes",
+      "rename_suspected": "Renommage possible",
+      "format_changed": "Format du fichier"
+    },
+    "formats": {
+      "json": "JSON",
+      "csv": "CSV",
+      "http": "HTTP"
+    },
+    "sourceTypes": {
+      "rest_api": "API REST (JSON)",
+      "json_file": "Fichier JSON",
+      "csv_file": "Fichier CSV",
+      "http_endpoint": "Point d'accès HTTP"
+    },
+    "freshnessMethods": {
+      "http_header": "En-tête HTTP Last-Modified",
+      "field": "Champ du document",
+      "records_max": "Date la plus récente des enregistrements"
+    },
+    "sourceStatuses": {
+      "available": "Disponible",
+      "degraded": "À vérifier",
+      "unavailable": "Indisponible",
+      "not_evaluated": "Non évaluée",
+      "disabled": "Désactivée"
+    },
+    "fieldTypes": {
+      "array": "tableau",
+      "boolean": "booléen",
+      "date": "date",
+      "datetime": "date et heure",
+      "integer": "entier",
+      "number": "nombre",
+      "object": "objet",
+      "string": "texte"
+    }
+  },
+  "defaults": {
+    "intervalSeconds": 300,
+    "minIntervalSeconds": 10,
+    "checks": {
+      "availability": {
+        "enabled": true,
+        "consecutive_failures": 2,
+        "consecutive_successes": 1,
+        "accepted_statuses": null,
+        "severity": "critical"
+      },
+      "latency": {
+        "enabled": true,
+        "consecutive_failures": 3,
+        "consecutive_successes": 1,
+        "warning_ms": 2000,
+        "critical_ms": 5000
+      },
+      "schema": {
+        "enabled": true,
+        "consecutive_failures": 1,
+        "consecutive_successes": 1,
+        "incident_min_severity": "medium",
+        "max_individual_incidents": 10,
+        "presence_tolerance": 0.2,
+        "severities": {}
+      },
+      "volume": {
+        "enabled": true,
+        "consecutive_failures": 1,
+        "consecutive_successes": 1,
+        "measure": "received",
+        "min_records": null,
+        "max_records": null,
+        "max_decrease_percent": 50.0,
+        "max_increase_percent": null,
+        "reference_window": 5,
+        "severity": "high"
+      },
+      "freshness": {
+        "enabled": false,
+        "consecutive_failures": 1,
+        "consecutive_successes": 1,
+        "method": "http_header",
+        "path": null,
+        "date_format": "iso8601",
+        "timezone": "UTC",
+        "warning_age_seconds": null,
+        "critical_age_seconds": null
+      },
+      "content": {
+        "enabled": true,
+        "consecutive_failures": 1,
+        "consecutive_successes": 1,
+        "volatile_paths": [],
+        "unchanged_alert_after_seconds": null
+      }
+    },
+    "retry": {
+      "max_attempts": 3,
+      "base_delay_seconds": 1.0,
+      "max_delay_seconds": 30.0,
+      "jitter": true,
+      "max_retry_after_seconds": 60
+    },
+    "parsing": {
+      "records_path": null,
+      "total_path": null,
+      "map_paths": [],
+      "ignored_paths": [],
+      "max_depth": 20,
+      "max_fields": 2000,
+      "csv": {
+        "delimiter": null,
+        "encoding": null,
+        "has_header": true,
+        "null_values": [
+          "",
+          "null",
+          "NULL",
+          "NaN"
+        ],
+        "decimal": ".",
+        "max_malformed_percent": 5.0
+      }
+    }
+  }
+}

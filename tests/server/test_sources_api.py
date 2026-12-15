@@ -54,7 +54,7 @@ async def test_the_list_is_filtered_sorted_and_paginated_by_the_server(client, s
         source("alpha"),
         source("bravo", "/status/503", checks={"availability": {"consecutive_failures": 1}}),
         source("charlie", "/csv/stable", type="csv_file", format="csv"),
-        source("delta", enabled=False),
+        source("delta", enabled=False, name="Débit"),
     )
     for key in ("alpha", "bravo", "charlie"):
         await client.post(f"{API}/sources/{key}/check")
@@ -65,6 +65,7 @@ async def test_the_list_is_filtered_sorted_and_paginated_by_the_server(client, s
 
     assert await names() == (["alpha", "bravo", "charlie", "delta"], 4)
     assert await names(q="CHAR") == (["charlie"], 1)
+    assert await names(q="debit") == (["delta"], 1), "accents do not matter"
     assert await names(format="csv") == (["charlie"], 1)
     assert await names(status="unavailable") == (["bravo"], 1)
     assert await names(page=2, page_size=3) == (["delta"], 4)
@@ -107,6 +108,7 @@ async def test_a_protocol_changes_the_verifications(client, source):
     }
     created = await client.post(f"{API}/protocols", json=protocol)
     assert created.status_code == 201, created.text
+    assert created.json()["config"] == protocol, "defaults stay out: they would end the inheritance"
     assert (await client.post(f"{API}/protocols", json=protocol)).status_code == 409
     await _create(client, source("lente", "/slow", protocol="sensible"))
 

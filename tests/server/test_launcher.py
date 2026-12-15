@@ -69,16 +69,19 @@ async def test_monitoring_starts_only_with_its_option(settings, monkeypatch):
 
 
 async def test_the_feed_is_a_standard_event_stream(settings, monkeypatch, source):
-    async with running(settings, monkeypatch) as client, asyncio.timeout(10):
-        async with client.stream("GET", "/api/v1/events") as stream:
-            assert stream.headers["content-type"].startswith("text/event-stream")
-            lines = stream.aiter_lines()
-            assert await anext(lines) == "event: status"
-            assert '"state":"stopped"' in await anext(lines)
-            await client.post("/api/v1/sources", json=source("catalogue"))
-            async for line in lines:
-                if line == "event: data":
-                    break
+    async with (
+        running(settings, monkeypatch) as client,
+        asyncio.timeout(10),
+        client.stream("GET", "/api/v1/events") as stream,
+    ):
+        assert stream.headers["content-type"].startswith("text/event-stream")
+        lines = stream.aiter_lines()
+        assert await anext(lines) == "event: status"
+        assert '"state":"stopped"' in await anext(lines)
+        await client.post("/api/v1/sources", json=source("catalogue"))
+        async for line in lines:
+            if line == "event: data":
+                break
 
 
 async def test_an_open_stream_does_not_delay_the_stop(settings, monkeypatch):

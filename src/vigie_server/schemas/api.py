@@ -289,8 +289,8 @@ class Journal(ApiModel):
 
 
 class ProtocolView(ApiModel):
-    config: ProtocolConfig
-    effective: ProtocolConfig
+    config: dict[str, Any] = Field(description="Values provided by the user, nothing inherited.")
+    effective: ProtocolConfig = Field(description="Complete values, inherited ones included.")
     builtin: bool
     updated_at: datetime
     used_by: list[RunningCheck]

@@ -69,7 +69,8 @@ async def test_a_mutation_persists_until_the_reference_is_approved(client, sourc
     previous = await client.get(
         f"{API}/sources/catalogue/schema/comparison", params={"against": "previous"}
     )
-    assert gap["reference"] == "baseline" and len(gap["mutations"]) == 1
+    assert gap["reference"] == "baseline"
+    assert gap["mutations"] == journal["items"], "dated from its first observation, not from now"
     assert previous.json()["reference"] == "previous"
 
     # Confirming the old structure approves what was displayed, not what is observed.

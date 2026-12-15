@@ -18,6 +18,7 @@ from vigie.reporting.markdown import build_report
 from vigie.security.secrets import MASK
 from vigie.storage.queries import find_checks, get_check
 from vigie.storage.repository import Repository
+from vigie.utils.text import fold
 from vigie_server.routes.common import PeriodDep, WindowDep, WorkspaceDep, download
 from vigie_server.runtime.workspace import Workspace
 from vigie_server.schemas.api import (
@@ -64,16 +65,16 @@ def list_sources(
     """Availability and timelines cover the last 24 hours."""
     with workspace.engine.database.read() as session:
         views = SourceViews(workspace, session, _DAY)
-        text = q.strip().casefold()
+        text = fold(q.strip())
         keys = [
             key
             for key, source in views.sources.items()
-            if (not text or text in f"{key} {source.config.name} {source.config.url}".casefold())
+            if (not text or text in fold(f"{key} {source.config.name} {source.config.url}"))
             and (not status or views.states[key].status in status)
             and (not data_format or source.config.format in data_format)
             and (protocol is None or (source.config.protocol or "") == protocol)
         ]
-        keys.sort(key=lambda key: views.sources[key].config.name.casefold())
+        keys.sort(key=lambda key: fold(views.sources[key].config.name))
         timelines = views.timelines(keys) if sort == "availability" else {}
 
         def measure(key: str) -> float | None:

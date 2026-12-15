@@ -21,9 +21,10 @@ from vigie.models.enums import ContentState, IncidentState
 from vigie.models.results import CheckResult, SchemaBaseline, SchemaVersion
 from vigie.security.secrets import redact_url, shareable_header, shareable_url
 from vigie.sources.registry import RegisteredSource
-from vigie.storage.queries import pairs
+from vigie.storage.queries import MutationFilter, Window, find_mutations, pairs
 from vigie.storage.repository import Repository
 from vigie.storage.tables import CheckRunRow, IncidentRow, MonitorSessionRow
+from vigie.utils.text import fold
 from vigie_server.runtime.workspace import Workspace
 from vigie_server.schemas.api import (
     BaselineBrief,
@@ -152,7 +153,7 @@ class SourceViews:
             key=lambda key: (
                 self.by_urgency_rank(key),
                 -self.states[key].active_incidents,
-                self.sources[key].config.name.casefold(),
+                fold(self.sources[key].config.name),
             ),
         )
 
@@ -337,7 +338,15 @@ def compare(workspace: Workspace, source_id: str, against: str) -> StructureComp
         if version_id is None or repository.active_baseline(source_id) is None:
             return None
         version = next(item for item in repository.versions(source_id) if item.id == version_id)
+        lasting = find_mutations(
+            session,
+            Window(everything=True),
+            MutationFilter(source_id, "baseline", active_only=True),
+        )
+    recorded = {item.identity: item for item in lasting.items}
     baseline, snapshot, mutations = engine.compare_with_baseline(source_id)
+    # The comparison is computed now: the gap itself was recorded when it was first observed.
+    mutations = [recorded.get(item.identity, item) for item in mutations]
     return StructureComparison(
         reference="baseline",
         before=baseline.snapshot,
@@ -353,7 +362,7 @@ def protocol_views(workspace: Workspace) -> list[ProtocolView]:
     names = {item.config.id: item.config.name for item in workspace.engine.registry.all()}
     return [
         ProtocolView(
-            config=item.config,
+            config=item.config.explicit(),
             effective=item.effective,
             builtin=item.builtin,
             updated_at=item.updated_at,

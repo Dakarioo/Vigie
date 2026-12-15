@@ -8,12 +8,16 @@ from vigie.models.enums import (
     BaselineOrigin,
     CheckStatus,
     ContentState,
+    DataFormat,
     ErrorKind,
+    FreshnessMethod,
     IncidentCategory,
     IncidentEventKind,
     IncidentState,
+    MutationKind,
     Outcome,
     Severity,
+    SourceType,
     Trigger,
 )
 
@@ -83,6 +87,33 @@ CONTENT_STATES = {
 }
 TRIGGERS = {Trigger.MANUAL: "Manuelle", Trigger.SCHEDULED: "Planifiée"}
 ORIGINS = {BaselineOrigin.INITIAL: "Initiale", BaselineOrigin.APPROVED: "Approuvée"}
+
+MUTATIONS = {
+    MutationKind.FIELD_ADDED: "Champ ajouté",
+    MutationKind.FIELD_REMOVED: "Champ supprimé",
+    MutationKind.FIELD_DISCOVERED: "Champ découvert",
+    MutationKind.TYPE_ADDED: "Type supplémentaire",
+    MutationKind.TYPE_REMOVED: "Type disparu",
+    MutationKind.TYPE_CHANGED: "Type modifié",
+    MutationKind.STRUCTURE_CHANGED: "Structure modifiée",
+    MutationKind.NULLABILITY_CHANGED: "Valeurs nulles",
+    MutationKind.PRESENCE_CHANGED: "Présence modifiée",
+    MutationKind.COLUMN_ORDER_CHANGED: "Ordre des colonnes",
+    MutationKind.RENAME_SUSPECTED: "Renommage possible",
+    MutationKind.FORMAT_CHANGED: "Format du fichier",
+}
+FORMATS = {DataFormat.JSON: "JSON", DataFormat.CSV: "CSV", DataFormat.HTTP: "HTTP"}
+SOURCE_TYPES = {
+    SourceType.REST_API: "API REST (JSON)",
+    SourceType.JSON_FILE: "Fichier JSON",
+    SourceType.CSV_FILE: "Fichier CSV",
+    SourceType.HTTP_ENDPOINT: "Point d'accès HTTP",
+}
+FRESHNESS_METHODS = {
+    FreshnessMethod.HTTP_HEADER: "En-tête HTTP Last-Modified",
+    FreshnessMethod.FIELD: "Champ du document",
+    FreshnessMethod.RECORDS_MAX: "Date la plus récente des enregistrements",
+}
 
 
 def format_date(moment: datetime | None) -> str:
