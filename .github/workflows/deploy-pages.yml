@@ -1,0 +1,148 @@
+# Builds the public demonstration and publishes it on GitHub Pages. The scenarios are computed here by
+# the Vigie engine, on simulated sources served by the runner itself: no public address is monitored.
+name: Démonstration publique
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-pages.yml"
+      - "frontend/**"
+      - "scripts/**"
+      - "src/**"
+      - "METHODOLOGY.md"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A publication that has started is never interrupted.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUTF8: "1"
+  UV_LOCKED: "1"
+
+jobs:
+  build:
+    name: Générer, construire et tester
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      page: ${{ steps.page.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync
+      - name: Calculer les scénarios avec le moteur
+        run: uv run python scripts/generate_demo_data.py
+      - name: Contrôler les fichiers générés
+        run: |
+          uv run python scripts/generate_demo_data.py --check
+          uv run pytest -q tests/test_demo_data.py tests/test_demo_build.py
+      - name: Installer les dépendances de l'interface
+        working-directory: frontend
+        run: npm ci
+      - name: Contrats partagés avec l'API à jour
+        run: |
+          uv run python scripts/export_contracts.py --check
+          (cd frontend && npm run contracts)
+          git diff --exit-code -- frontend/src/api
+      - name: Tests de l'interface
+        working-directory: frontend
+        run: npm test
+      - name: Construire la démonstration
+        working-directory: frontend
+        run: npm run build:demo
+      - name: Contrôler le site
+        run: uv run python scripts/check_demo_build.py
+      - name: Parcours dans un navigateur, sous /Vigie/
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e:demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: parcours-demonstration
+          path: frontend/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Empreinte de la page
+        id: page
+        run: echo "digest=$(sha256sum frontend/dist-demo/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: frontend/dist-demo
+
+  deploy:
+    name: Publier
+    needs: build
+    # Pages is enabled by hand in the settings of the repository, see docs/deployment/GITHUB_PAGES.md.
+    # Until the first publication, only a manual run tries to publish.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    name: Vérifier le site publié
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Attendre la version publiée
+        env:
+          SITE: ${{ needs.deploy.outputs.url }}
+          EXPECTED: ${{ needs.build.outputs.page }}
+        run: |
+          for attempt in $(seq 1 40); do
+            found="$(curl -fsSL "$SITE" | sha256sum | cut -d ' ' -f 1)" || true
+            if [ "$found" = "$EXPECTED" ]; then echo "Version publiée visible."; exit 0; fi
+            echo "Essai $attempt : ancienne version ou site absent."
+            sleep 15
+          done
+          exit 1
+      - name: Parcours sur l'adresse publique
+        working-directory: frontend
+        env:
+          DEMO_URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e:demo

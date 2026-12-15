@@ -1,0 +1,82 @@
+# Publishes a GitHub release when a version tag is pushed. Nothing is sent to PyPI.
+name: Version
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUTF8: "1"
+  UV_LOCKED: "1"
+
+jobs:
+  package:
+    name: Construire et essayer le paquet
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - name: Le tag, le paquet et les notes désignent la même version
+        run: |
+          version="$(uv run python -c 'import vigie; print(vigie.__version__)')"
+          test "$GITHUB_REF_NAME" = "v$version"
+          test -f "docs/releases/$GITHUB_REF_NAME.md"
+      - run: uv run pytest -q --cov
+      - run: uv run python -m build
+      - name: Installer les deux fichiers dans des environnements vierges
+        run: |
+          for file in "$PWD"/dist/*.whl "$PWD"/dist/*.tar.gz; do
+            folder="$(mktemp -d)"
+            (
+              cd "$folder"
+              uv venv --python 3.12 --seed env
+              env/bin/python -m pip install --quiet "$file"
+              env/bin/vigie --version
+              env/bin/vigie demo run
+              env/bin/python "$GITHUB_WORKSPACE/scripts/smoke_app.py" env/bin/vigie
+            )
+          done
+      - name: Empreintes
+        working-directory: dist
+        run: sha256sum -- *.whl *.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paquet
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publier la version
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquet
+          path: dist
+      # An existing release is never replaced: the command fails if there is one.
+      - name: Créer la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt
+          --verify-tag --title "Vigie ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
