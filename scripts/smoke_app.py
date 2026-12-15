@@ -15,10 +15,11 @@ import sys
 import tempfile
 import urllib.request
 from http.cookiejar import CookieJar
+from pathlib import Path
 
 
 def main() -> None:
-    command = sys.argv[1]
+    command = Path(sys.argv[1]).absolute()  # the working directory changes below
     environment = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         process = subprocess.Popen(
