@@ -60,6 +60,86 @@ jobs:
       - name: Tests et couverture (85 % au minimum)
         run: uv run pytest --cov
 
+  interface:
+    name: Interface (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync
+      - name: Installer les dépendances de l'interface
+        working-directory: frontend
+        run: npm ci
+      - name: Lint, format et types
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+      - name: Contrats partagés avec l'API à jour
+        run: |
+          uv run python scripts/export_contracts.py --check
+          (cd frontend && npm run contracts)
+          git diff --exit-code -- frontend/src/api
+      - name: Tests
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: Interface compilée du paquet à jour
+        run: |
+          (cd frontend && npm run build)
+          git add --all src/vigie_server/static
+          git diff --cached --exit-code --stat
+
+  journeys:
+    name: Parcours complets (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync
+      - name: Installer Playwright et Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Application compilée, serveur et moteur réels
+        working-directory: frontend
+        run: npm run e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: parcours-${{ matrix.os }}
+          path: frontend/playwright-report
+          retention-days: 7
+
   package:
     name: Paquet (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -91,3 +171,4 @@ jobs:
           "$bin/vigie" init
           "$bin/vigie" status
           "$bin/vigie" demo run
+          "$bin/python" "$GITHUB_WORKSPACE/scripts/smoke_app.py" "$bin/vigie"
