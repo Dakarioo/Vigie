@@ -85,7 +85,9 @@ def main(identity: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for origin, name in FONTS.items():
         target = folder / f"{name}.woff2"
-        font = TTFont(identity / "typographies/fonts" / f"{origin}.ttf")
+        # Compression only: two of these names are reserved by the OFL for unmodified fonts.
+        source = identity / "typographies/fonts" / f"{origin}.ttf"
+        font = TTFont(source, recalcBBoxes=False, recalcTimestamp=False)
         font.flavor = "woff2"
         font.save(target)
         licence = (identity / "licenses" / f"{origin}.txt").read_text(encoding="utf-8")

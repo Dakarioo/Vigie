@@ -11,7 +11,8 @@ description = "Surveillance automatisée des sources de données : disponibilit�
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE"]
+# The fonts, the logo and the illustrations have their own conditions.
+license-files = ["LICENSE", "docs/design/ASSET_LICENSES.md"]
 authors = [{ name = "Antonin Cavory-Dupuis" }]
 keywords = ["data-observability", "data-engineering", "monitoring", "schema-drift"]
 classifiers = [
@@ -64,7 +65,16 @@ path = "src/vigie/__init__.py"
 packages = ["src/vigie", "src/vigie_server"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml"]
+include = [
+    "src",
+    "tests",
+    "examples",
+    "docs/design/ASSET_LICENSES.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

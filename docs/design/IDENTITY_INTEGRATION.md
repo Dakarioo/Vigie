@@ -27,7 +27,8 @@ Les chemins de la première colonne des tableaux sont relatifs au dossier d'iden
 règles graphiques, le ton rédactionnel et les sept maquettes ont servi de référence sans être copiés.
 
 Les trois autres pistes de logo, les cinq autres familles de polices, les textures, le moodboard, le fichier
-Blender et les visuels GitHub restent dans le dossier d'origine. Ils ne sont pas nécessaires à l'interface.
+Blender et les visuels GitHub, sauf une copie compressée de
+l'[image de partage](../deployment/social-preview.jpg), restent dans le dossier d'origine. Ils ne sont pas nécessaires à l'interface.
 
 ## Des variables à l'interface
 
@@ -89,11 +90,8 @@ chaque graphique possède une légende et un tableau.
 
 ## Droits
 
-- **Polices** : licence SIL Open Font 1.1. Les notices accompagnent l'application, sous `/licences/`.
-- **Logo, icônes, motifs et illustrations** : créations du projet réalisées avec assistance d'une IA. Le dossier
-  d'identité ne leur attribue **aucune licence propre** et demande de valider leurs droits de diffusion. Leur
-  présence dans le dépôt répond à la demande du propriétaire pour la phase 02.
-- **Nom et symbole** : leur disponibilité en tant que marque n'a pas été recherchée.
+L'origine, les conditions et les points non vérifiés de chaque ressource sont dans
+[ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## Décisions à valider
 
