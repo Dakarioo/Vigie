@@ -4,7 +4,14 @@
  */
 export const DEMO_BASE = "/demo";
 
-export const isDemo = /^\/demo(\/|$)/.test(window.location.pathname);
+/**
+ * The public demonstration is another build of the same interface (`npm run build:demo`). It has
+ * no server: it reads results recorded by the engine, see src/api/demo. The constant is replaced
+ * during the build, so that each distribution only contains its own code.
+ */
+export const isRecorded = import.meta.env.VITE_APP_MODE === "demo";
+
+export const isDemo = isRecorded || /^\/demo(\/|$)/.test(window.location.pathname);
 
 export const basename = isDemo ? DEMO_BASE : "/";
 export const spaceName = isDemo ? "Démonstration" : "Veille locale";

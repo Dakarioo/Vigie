@@ -384,3 +384,19 @@ article.prose {
     display: none;
   }
 }
+
+/* Installation, in the public demonstration */
+
+.install-steps {
+  display: grid;
+  padding: 0;
+  margin: 0 0 18px;
+  list-style: none;
+  gap: 16px;
+}
+
+.install-steps pre {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

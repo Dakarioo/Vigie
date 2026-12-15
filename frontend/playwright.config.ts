@@ -5,6 +5,8 @@ const channel = process.env.PLAYWRIGHT_CHANNEL;
 
 export default defineConfig({
   testDir: "e2e",
+  // The public demonstration has its own configuration and no server.
+  testIgnore: "public/**",
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,

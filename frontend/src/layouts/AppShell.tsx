@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useMatches } from "react-router";
 
+import { useRecorded } from "../api/demo/recorded";
 import { queries } from "../api/queries";
-import { formatClock, formatDay, plural } from "../app/format";
+import { formatClock, formatDay, formatTime, plural } from "../app/format";
 import { useLive } from "../app/live";
-import { isDemo, spaceName } from "../app/space";
+import { isDemo, isRecorded, spaceName } from "../app/space";
 import logo from "../assets/brand/logo-primary.svg";
 import ship from "../assets/illustrations/nouvelle-expedition.webp";
 import rose from "../assets/motifs/rose.svg";
@@ -13,6 +14,7 @@ import { Icon, type IconName } from "../components/Icon";
 import { Button, cx } from "../components/ui";
 import { DemoBar } from "../features/demo/DemoBar";
 import { MONITOR_LABELS } from "../features/observatory/monitoring";
+import { ScenarioBar } from "../features/recorded/ScenarioBar";
 
 const MODULES: { to: string; label: string; icon: IconName }[] = [
   { to: "/observatoire", label: "Observatoire", icon: "observatoire" },
@@ -23,11 +25,16 @@ const MODULES: { to: string; label: string; icon: IconName }[] = [
   { to: "/protocoles", label: "Protocoles", icon: "protocoles" },
 ];
 
+/** The recording is over: nothing is being monitored. */
+const RECORDED = { label: "Résultats enregistrés", tone: "info" } as const;
+
 function Rail({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { data: status } = useQuery(queries.monitoring());
   const { data: info } = useQuery(queries.info());
   const incidents = status?.active_incidents ?? 0;
-  const state = status && MONITOR_LABELS[status.external ? "external" : status.state];
+  const state = isRecorded
+    ? RECORDED
+    : status && MONITOR_LABELS[status.external ? "external" : status.state];
   return (
     <div className={cx("rail", open && "rail-open")} id="navigation">
       <Link to="/" className="rail-logo" onClick={onNavigate} aria-label="Vigie, accueil">
@@ -55,9 +62,15 @@ function Rail({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
       <nav aria-label="Vigie" className="rail-secondary">
         <ul>
           <li>
-            <NavLink to="/configuration" onClick={onNavigate}>
-              Configuration
-            </NavLink>
+            {isRecorded ? (
+              <NavLink to="/installer" onClick={onNavigate}>
+                Installer Vigie
+              </NavLink>
+            ) : (
+              <NavLink to="/configuration" onClick={onNavigate}>
+                Configuration
+              </NavLink>
+            )}
           </li>
           <li>
             <NavLink to="/methodologie" onClick={onNavigate}>
@@ -83,7 +96,13 @@ function Rail({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
         <div>
           <p>{state?.label ?? "État inconnu"}</p>
           <p className="muted">
-            {status ? plural(status.enabled_sources, "source active", "sources actives") : "n. d."}
+            {status
+              ? plural(
+                  status.enabled_sources,
+                  isRecorded ? "source simulée" : "source active",
+                  isRecorded ? "sources simulées" : "sources actives",
+                )
+              : "n. d."}
             {info && ` · v${info.version}`}
           </p>
         </div>
@@ -115,6 +134,21 @@ function Freshness() {
   );
 }
 
+/** Moment of the recorded situation: nothing is read again. */
+function RecordedMoment() {
+  const { state } = useRecorded();
+  return (
+    <p className="freshness">
+      <span className="status-dot fill-info" aria-hidden="true" />
+      <span>Résultats enregistrés</span>
+      <span className="data">
+        <span className="freshness-day">{formatDay(state.now)} </span>
+        {formatTime(state.now)} UTC
+      </span>
+    </p>
+  );
+}
+
 function usePageName(): string {
   const matches = useMatches();
   const handle = matches[matches.length - 1]?.handle as { title?: string } | undefined;
@@ -124,7 +158,7 @@ function usePageName(): string {
 export function AppShell() {
   const [open, setOpen] = useState(false);
   const page = usePageName();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { link } = useLive();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -136,12 +170,23 @@ export function AppShell() {
   useEffect(() => {
     // After a navigation, the reading starts again from the title of the page.
     if (first.current) first.current = false;
-    else main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    // An address with an anchor leads to a paragraph, focused by its page.
+    else if (!hash) main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    // The anchor alone is not another page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#contenu">
+      <a
+        className="skip-link"
+        href="#contenu"
+        onClick={(event) => {
+          // The address after « # » may already be the page of the router.
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
         Aller au contenu
       </a>
       <Rail open={open} onNavigate={() => setOpen(false)} />
@@ -170,9 +215,9 @@ export function AppShell() {
             <span className="topbar-separator">/</span>
             <span className="topbar-page">{page}</span>
           </p>
-          <Freshness />
+          {isRecorded ? <RecordedMoment /> : <Freshness />}
         </header>
-        {isDemo && <DemoBar />}
+        {isRecorded ? <ScenarioBar /> : isDemo && <DemoBar />}
         {link === "lost" && (
           <div className="banner banner-error" role="alert">
             Le serveur local ne répond plus. Les valeurs affichées datent de la dernière réponse

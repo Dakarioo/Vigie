@@ -71,3 +71,13 @@ describe("refresh", () => {
     expect(screen.queryByText(/Le serveur local ne répond plus/)).not.toBeInTheDocument();
   }, 10_000);
 });
+
+it("keeps reading the local server when the connection to the Internet is lost", async () => {
+  serve();
+  const { user } = open("/sources");
+  await screen.findByRole("row", { name: /Catalogue/ });
+  act(() => void window.dispatchEvent(new Event("offline")));
+  await user.click(screen.getByRole("link", { name: /^Incidents/ }));
+  expect(await screen.findByRole("table", { name: "Incidents de la sélection" })).toBeVisible();
+  act(() => void window.dispatchEvent(new Event("online")));
+});

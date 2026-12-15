@@ -9,6 +9,8 @@ export default tseslint.config(
     ignores: [
       "node_modules",
       "coverage",
+      "demo-data",
+      "dist-demo",
       "playwright-report",
       "test-results",
       "src/api/schema.d.ts",

@@ -1,5 +1,7 @@
 node_modules
 coverage
+demo-data
+dist-demo
 playwright-report
 test-results
 package-lock.json

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { actions, queries, type SourceQuery } from "../api/queries";
 import { plural } from "../app/format";
 import { labels } from "../app/labels";
+import { isRecorded } from "../app/space";
 import { allOr } from "../components/SourceSelect";
 import { EmptyState, ErrorNotice, QueryView } from "../components/states";
 import { useToast } from "../components/Toast";
@@ -83,10 +84,16 @@ export function SourcesPage() {
   return (
     <>
       <PageHeader title="Sources">
-        <ButtonLink to="/configuration">Importer</ButtonLink>
-        <ButtonLink to="/sources/nouvelle" variant="primary">
-          Ajouter une source
-        </ButtonLink>
+        {isRecorded ? (
+          <ButtonLink to="/installer">Surveiller vos propres sources</ButtonLink>
+        ) : (
+          <>
+            <ButtonLink to="/configuration">Importer</ButtonLink>
+            <ButtonLink to="/sources/nouvelle" variant="primary">
+              Ajouter une source
+            </ButtonLink>
+          </>
+        )}
       </PageHeader>
       <div className="filters" role="search">
         <label htmlFor="recherche" className="sr-only">
@@ -172,16 +179,18 @@ export function SourcesPage() {
                     </caption>
                     <thead>
                       <tr>
-                        <th scope="col" className="cell-select">
-                          <input
-                            type="checkbox"
-                            aria-label="Sélectionner toutes les sources de la page"
-                            checked={ids.every((id) => selection.has(id))}
-                            onChange={(event) =>
-                              setSelection(toggled(selection, ids, event.target.checked))
-                            }
-                          />
-                        </th>
+                        {!isRecorded && (
+                          <th scope="col" className="cell-select">
+                            <input
+                              type="checkbox"
+                              aria-label="Sélectionner toutes les sources de la page"
+                              checked={ids.every((id) => selection.has(id))}
+                              onChange={(event) =>
+                                setSelection(toggled(selection, ids, event.target.checked))
+                              }
+                            />
+                          </th>
+                        )}
                         {header("name")}
                         {header("status")}
                         {header("interval")}
@@ -189,9 +198,11 @@ export function SourcesPage() {
                         {header("availability")}
                         {header("latency", "cell-number")}
                         {header("incidents", "cell-number")}
-                        <th scope="col">
-                          <span className="sr-only">Actions</span>
-                        </th>
+                        {!isRecorded && (
+                          <th scope="col">
+                            <span className="sr-only">Actions</span>
+                          </th>
+                        )}
                       </tr>
                     </thead>
                     <tbody>

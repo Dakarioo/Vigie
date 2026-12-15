@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { queries } from "../api/queries";
 import { formatMoment } from "../app/format";
+import { isRecorded } from "../app/space";
 import { SourceSelect, useSourceNames } from "../components/SourceSelect";
 import { EmptyState, Loading, QueryView } from "../components/states";
 import { ButtonLink, Figures, FilterTabs, PageHeader, Panel } from "../components/ui";
@@ -12,6 +13,7 @@ import { ChangeDetail } from "../features/mutations/ChangeDetail";
 import { bySeverity, Comparator } from "../features/mutations/Comparator";
 import { MutationJournal } from "../features/mutations/MutationJournal";
 import { References } from "../features/mutations/References";
+import { Steps } from "../features/recorded/Steps";
 import { useFilters } from "../hooks/useFilters";
 import type { MutationKind, SchemaMutation, StructureComparison } from "../types/api";
 
@@ -192,9 +194,16 @@ function Result({
           <References
             id={id}
             onApprove={
-              reference === "baseline" && mutations.length > 0 ? () => setApproving(true) : null
+              !isRecorded && reference === "baseline" && mutations.length > 0
+                ? () => setApproving(true)
+                : null
             }
           />
+          {isRecorded && reference === "baseline" && mutations.length > 0 && (
+            <Panel title="Décision">
+              <Steps />
+            </Panel>
+          )}
         </div>
       </div>
       {approving && (

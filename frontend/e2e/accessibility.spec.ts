@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-
+import { inspect } from "./pages";
 import { expect, test } from "./vigie";
 
 const PAGES = [
@@ -17,13 +16,6 @@ const PAGES = [
   "/demo/methodologie",
   "/demo/a-propos",
 ];
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 1920, height: 1080 },
-  { width: 1280, height: 720 },
-  { width: 768, height: 1024 },
-  { width: 390, height: 844 },
-];
 
 test("every page respects the automated rules of WCAG 2.2 AA and fits every screen", async ({
   page,
@@ -33,28 +25,12 @@ test("every page respects the automated rules of WCAG 2.2 AA and fits every scre
   await page.emulateMedia({ reducedMotion: "reduce" });
   await vigie.open(page, "/demo/observatoire");
   await expect(page.getByText("Horizon de surveillance")).toBeVisible({ timeout: 60_000 });
-  const defects: string[] = [];
-  for (const path of PAGES) {
-    for (const size of SIZES) {
-      await page.setViewportSize(size);
-      await page.goto(vigie.origin + path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator(".loading")).toHaveCount(0);
-      const place = `${path} ${size.width}px`;
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      if (overflow > 0) defects.push(`${place}: overflows by ${overflow}px`);
-      if (size.width !== 1440 && size.width !== 390) continue;
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-        .analyze();
-      for (const { id, nodes } of violations) {
-        for (const node of nodes) defects.push(`${place}: ${id} ${node.target.join(" ")}`);
-      }
-    }
-  }
-  expect(defects).toEqual([]);
+  expect(
+    await inspect(
+      page,
+      PAGES.map((path) => vigie.origin + path),
+    ),
+  ).toEqual([]);
 });
 
 test("the main actions work with the keyboard alone", async ({ page, vigie }) => {

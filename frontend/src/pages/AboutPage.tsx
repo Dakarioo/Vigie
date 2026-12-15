@@ -1,8 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { recorded } from "../api/demo/recorded";
 import { queries } from "../api/queries";
+import { formatDay } from "../app/format";
 import { AUTHOR, REPOSITORY } from "../app/project";
+import { isRecorded } from "../app/space";
 import symbol from "../assets/brand/logo-symbol.svg";
 import { Definitions, PageHeader, Panel } from "../components/ui";
 
@@ -11,6 +15,8 @@ const External = ({ path = "", children }: { path?: string; children: string }) 
     {children}
   </a>
 );
+
+const RecordingDay = () => <span className="data">{formatDay(recorded().generated_at)}</span>;
 
 /** Distributed with the package, next to what they cover. */
 const LICENCES = [
@@ -46,7 +52,22 @@ export function AboutPage() {
               ne dirige pas le navire : elle dit ce qu'elle voit, et aussi ce qu'elle ne voit pas.
               L'application suit la même règle : une période sans observation reste inconnue.
             </p>
-            <h3>Fonctionnement local</h3>
+            {isRecorded && (
+              <>
+                <h3>Cette démonstration</h3>
+                <p>
+                  Les six sources sont simulées. Le moteur Python de Vigie les a réellement
+                  vérifiées, puis ses résultats ont été enregistrés dans des fichiers publiés avec
+                  cette page. Votre navigateur lit ces fichiers et ne contacte aucune source.
+                </p>
+                <p>
+                  Le site est hébergé par GitHub Pages. Vigie n'y ajoute ni compte, ni cookie, ni
+                  mesure d'audience. GitHub, en tant qu'hébergeur, enregistre l'adresse IP des
+                  visiteurs pour des raisons de sécurité.
+                </p>
+              </>
+            )}
+            <h3>{isRecorded ? "Fonctionnement de la version locale" : "Fonctionnement local"}</h3>
             <p>
               Tout s'exécute sur votre ordinateur : le moteur, la base de données et cette
               interface. Les seules requêtes envoyées à l'extérieur sont celles des sources que vous
@@ -73,9 +94,32 @@ export function AboutPage() {
                 ["Auteur", AUTHOR],
                 ["Version", <span className="data">{info?.version ?? "n. d."}</span>],
                 ["Licence", <External path="/blob/main/LICENSE">MIT</External>],
+                ...(isRecorded
+                  ? ([["Données générées le", <RecordingDay />]] as [string, ReactNode][])
+                  : []),
                 ["Dépôt", <External>github.com/Dakarioo/Vigie</External>],
               ]}
             />
+          </Panel>
+          {isRecorded && (
+            <Panel title="Mentions du site">
+              <Definitions
+                items={[
+                  ["Éditeur", AUTHOR],
+                  [
+                    "Hébergeur",
+                    "GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis",
+                  ],
+                ]}
+              />
+            </Panel>
+          )}
+          <Panel title="Ressources graphiques">
+            <p>
+              Le logo, les icônes et les motifs ont été dessinés pour Vigie avec l'assistance d'une
+              IA. Les illustrations sont des images générées par IA.{" "}
+              <External path="/blob/main/docs/design/ASSET_LICENSES.md">Origine et droits</External>
+            </p>
           </Panel>
           <Panel title="Ressources tierces">
             <p>
@@ -85,7 +129,11 @@ export function AboutPage() {
             <ul className="rows">
               {LICENCES.map(([label, file]) => (
                 <li key={file}>
-                  <a href={`/licences/${file}`} target="_blank" rel="noreferrer">
+                  <a
+                    href={`${import.meta.env.BASE_URL}licences/${file}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     {label}
                   </a>
                 </li>

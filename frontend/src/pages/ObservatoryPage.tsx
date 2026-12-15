@@ -5,12 +5,14 @@ import { Link } from "react-router";
 import { api, unwrap } from "../api/client";
 import { PERIODS, queries } from "../api/queries";
 import { formatCount, formatRatio, formatTime, plural } from "../app/format";
+import { isRecorded } from "../app/space";
 import { AvailabilityStrip, SlotLegend, StripAxis } from "../charts/AvailabilityStrip";
 import { Horizon } from "../charts/Horizon";
 import { journalEvents, Timeline } from "../components/Journal";
 import { EmptyState, QueryView } from "../components/states";
 import { Button, ButtonLink, Figures, PageHeader, Panel, Select } from "../components/ui";
 import { MonitoringActions, MonitoringPanel } from "../features/observatory/monitoring";
+import { ScenarioPanel } from "../features/recorded/ScenarioPanel";
 import { LatencyPanel } from "../features/signals/LatencyPanel";
 import { useFilters } from "../hooks/useFilters";
 import type { JournalKind, SourceView } from "../types/api";
@@ -30,7 +32,7 @@ export function ObservatoryPage() {
           options={PERIODS}
           onChange={(value) => set({ periode: value })}
         />
-        <MonitoringActions />
+        {!isRecorded && <MonitoringActions />}
       </PageHeader>
       <QueryView query={overview}>
         {({ overview: counts, sources, shown_timelines }) =>
@@ -116,8 +118,9 @@ export function ObservatoryPage() {
                   <LatencySelection sources={sources} period={period} />
                 </div>
                 <div className="column-side">
+                  {isRecorded && <ScenarioPanel />}
                   <JournalPanel />
-                  <MonitoringPanel />
+                  {!isRecorded && <MonitoringPanel />}
                 </div>
               </div>
             </>

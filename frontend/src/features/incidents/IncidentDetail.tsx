@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { actions, queries, useAction } from "../../api/queries";
 import { formatDuration, plural } from "../../app/format";
 import { INCIDENT_MARKS, labels, SEVERITY_MARKS } from "../../app/labels";
+import { isRecorded } from "../../app/space";
 import { ConfirmDialog } from "../../components/Dialog";
 import { Timeline, type Event } from "../../components/Journal";
 import { useSourceNames } from "../../components/SourceSelect";
@@ -13,6 +14,7 @@ import { useToast } from "../../components/Toast";
 import { Badge, Button, Code, Definitions, Moment, Panel } from "../../components/ui";
 import type { Incident, IncidentState } from "../../types/api";
 import { Control } from "../config/FieldEditor";
+import { Steps } from "../recorded/Steps";
 import { readEvidence } from "./evidence";
 
 type Decision = "acknowledge" | "close";
@@ -86,7 +88,8 @@ function Detail({ incident }: { incident: Incident }) {
             </Link>
           </p>
         )}
-        {incident.state !== "resolved" && (
+        {incident.state !== "resolved" && isRecorded && <Steps />}
+        {incident.state !== "resolved" && !isRecorded && (
           <div className="decision">
             {incident.state === "open" && (
               <Button variant="primary" onClick={() => setDecision("acknowledge")}>

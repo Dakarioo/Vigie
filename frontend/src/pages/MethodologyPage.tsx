@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import source from "../../../METHODOLOGY.md?raw";
 import { PageHeader } from "../components/ui";
@@ -10,7 +10,10 @@ const [title, ...blocks] = parseMarkdown(source);
 export function MethodologyPage() {
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    const title = hash && document.getElementById(hash.slice(1));
+    if (!title) return;
+    title.scrollIntoView();
+    title.focus({ preventScroll: true });
   }, [hash]);
   return (
     <>
@@ -27,7 +30,7 @@ export function MethodologyPage() {
                 block.kind === "title" &&
                 block.level === 2 && (
                   <li key={block.id}>
-                    <a href={`#${block.id}`}>{block.text}</a>
+                    <Link to={{ hash: block.id }}>{block.text}</Link>
                   </li>
                 ),
             )}

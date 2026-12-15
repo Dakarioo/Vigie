@@ -15,6 +15,7 @@ import {
   plural,
 } from "../../app/format";
 import { CHECK_MARKS, labels } from "../../app/labels";
+import { isRecorded } from "../../app/space";
 import { AvailabilityStrip, SlotLegend, StripAxis } from "../../charts/AvailabilityStrip";
 import { FreshnessGauge } from "../../charts/FreshnessGauge";
 import { SeriesChart, type Threshold } from "../../charts/SeriesChart";
@@ -259,9 +260,11 @@ export function VolumePanel({ view }: { view: SignalsView }) {
           {anomaly && (
             <div className="decision">
               <p>{verdict.message}</p>
-              <Button busy={approve.isPending} onClick={() => approve.mutate(view.source_id)}>
-                Accepter ce volume comme référence
-              </Button>
+              {!isRecorded && (
+                <Button busy={approve.isPending} onClick={() => approve.mutate(view.source_id)}>
+                  Accepter ce volume comme référence
+                </Button>
+              )}
               <ErrorNotice error={approve.error} />
             </div>
           )}

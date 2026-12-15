@@ -14,6 +14,7 @@ import {
 } from "../app/format";
 import { INCIDENT_MARKS, labels, OUTCOME_MARKS, SEVERITY_MARKS } from "../app/labels";
 import { AvailabilityStrip, SlotLegend, StripAxis } from "../charts/AvailabilityStrip";
+import { isRecorded } from "../app/space";
 import { allOr } from "../components/SourceSelect";
 import { EmptyState, ErrorNotice, Notice, QueryView } from "../components/states";
 import { useToast } from "../components/Toast";
@@ -80,10 +81,14 @@ function Detail({ detail }: { detail: SourceDetail }) {
       </p>
       <PageHeader title={source.name} intro={source.description}>
         <SourceBadge source={source} />
-        <ButtonLink to={`/sources/${source.id}/modifier`}>Modifier</ButtonLink>
-        <Button variant="primary" busy={running} onClick={() => check.mutate(source.id)}>
-          {running ? "Vérification en cours" : "Vérifier maintenant"}
-        </Button>
+        {!isRecorded && (
+          <>
+            <ButtonLink to={`/sources/${source.id}/modifier`}>Modifier</ButtonLink>
+            <Button variant="primary" busy={running} onClick={() => check.mutate(source.id)}>
+              {running ? "Vérification en cours" : "Vérifier maintenant"}
+            </Button>
+          </>
+        )}
       </PageHeader>
       <ErrorNotice error={check.error ?? toggle.error ?? report.error} />
       {!source.enabled && (
@@ -127,7 +132,9 @@ function Detail({ detail }: { detail: SourceDetail }) {
             unit: last ? "UTC" : undefined,
             note: source.next_check_at
               ? `prochain à ${formatMoment(source.next_check_at)}`
-              : "aucun contrôle planifié",
+              : isRecorded
+                ? "résultat enregistré"
+                : "aucun contrôle planifié",
           },
         ]}
       />
@@ -157,12 +164,16 @@ function Detail({ detail }: { detail: SourceDetail }) {
               <Button busy={report.isPending} onClick={() => report.mutate(undefined)}>
                 Télécharger le rapport (30 jours)
               </Button>
-              <Button busy={toggle.isPending} onClick={() => toggle.mutate(source.id)}>
-                {source.enabled ? "Désactiver la source" : "Activer la source"}
-              </Button>
-              <Button variant="danger" onClick={() => setDeleting(true)}>
-                Supprimer la source
-              </Button>
+              {!isRecorded && (
+                <>
+                  <Button busy={toggle.isPending} onClick={() => toggle.mutate(source.id)}>
+                    {source.enabled ? "Désactiver la source" : "Activer la source"}
+                  </Button>
+                  <Button variant="danger" onClick={() => setDeleting(true)}>
+                    Supprimer la source
+                  </Button>
+                </>
+              )}
             </div>
           </Panel>
         </div>

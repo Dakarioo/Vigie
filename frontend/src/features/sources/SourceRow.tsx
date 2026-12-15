@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { actions } from "../../api/queries";
 import { formatDuration, formatMs, formatRatio, plural } from "../../app/format";
 import { labels } from "../../app/labels";
+import { isRecorded } from "../../app/space";
 import { AvailabilityStrip } from "../../charts/AvailabilityStrip";
 import { useToast } from "../../components/Toast";
 import { Button, Missing, Moment } from "../../components/ui";
@@ -36,14 +37,16 @@ export function SourceRow({ source, protocol, selected, onSelect }: SourceRowPro
   const running = check.isPending || source.running;
   return (
     <tr className={source.enabled ? undefined : "row-disabled"}>
-      <td className="cell-select">
-        <input
-          type="checkbox"
-          aria-label={`Sélectionner ${source.name}`}
-          checked={selected}
-          onChange={(event) => onSelect(event.target.checked)}
-        />
-      </td>
+      {!isRecorded && (
+        <td className="cell-select">
+          <input
+            type="checkbox"
+            aria-label={`Sélectionner ${source.name}`}
+            checked={selected}
+            onChange={(event) => onSelect(event.target.checked)}
+          />
+        </td>
+      )}
       <th scope="row">
         <Link to={`/sources/${source.id}`}>{source.name}</Link>
         <span className="cell-url data" title={source.url}>
@@ -88,15 +91,17 @@ export function SourceRow({ source, protocol, selected, onSelect }: SourceRowPro
           0
         )}
       </td>
-      <td className="cell-action">
-        <Button
-          busy={running}
-          aria-label={`${running ? "En cours" : "Vérifier"} : ${source.name}`}
-          onClick={() => check.mutate()}
-        >
-          {running ? "En cours" : "Vérifier"}
-        </Button>
-      </td>
+      {!isRecorded && (
+        <td className="cell-action">
+          <Button
+            busy={running}
+            aria-label={`${running ? "En cours" : "Vérifier"} : ${source.name}`}
+            onClick={() => check.mutate()}
+          >
+            {running ? "En cours" : "Vérifier"}
+          </Button>
+        </td>
+      )}
     </tr>
   );
 }

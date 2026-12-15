@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { actions, queries, useAction } from "../api/queries";
 import { formatDuration, plural } from "../app/format";
 import { defaults } from "../app/labels";
+import { isRecorded } from "../app/space";
 import { ConfirmDialog } from "../components/Dialog";
 import { EmptyState, ErrorNotice, Notice, QueryView } from "../components/states";
 import { useToast } from "../components/Toast";
@@ -32,9 +33,13 @@ export function ProtocolsPage() {
         title="Protocoles"
         intro="Un protocole réunit des règles de surveillance réutilisables par plusieurs sources."
       >
-        <ButtonLink to="/protocoles/nouveau" variant="primary">
-          Créer un protocole
-        </ButtonLink>
+        {isRecorded ? (
+          <ButtonLink to="/installer">Créer vos propres protocoles</ButtonLink>
+        ) : (
+          <ButtonLink to="/protocoles/nouveau" variant="primary">
+            Créer un protocole
+          </ButtonLink>
+        )}
       </PageHeader>
       <QueryView query={protocols}>
         {(items) => {
@@ -156,37 +161,39 @@ function Protocol({ protocol, all }: { protocol: ProtocolView; all: ProtocolView
             </ul>
           )}
         </Panel>
-        <Panel title="Actions">
-          <div className="stack">
-            {!builtin && (
-              <ButtonLink to={`/protocoles/${effective.id}/modifier`}>
-                Modifier ce protocole
+        {!isRecorded && (
+          <Panel title="Actions">
+            <div className="stack">
+              {!builtin && (
+                <ButtonLink to={`/protocoles/${effective.id}/modifier`}>
+                  Modifier ce protocole
+                </ButtonLink>
+              )}
+              <ButtonLink to={`/protocoles/nouveau?modele=${effective.id}`}>
+                Créer à partir de celui-ci
               </ButtonLink>
-            )}
-            <ButtonLink to={`/protocoles/nouveau?modele=${effective.id}`}>
-              Créer à partir de celui-ci
-            </ButtonLink>
-            {!builtin && (
-              <Button variant="danger" disabled={used} onClick={() => setDeleting(true)}>
-                Supprimer ce protocole
-              </Button>
-            )}
-          </div>
-          {builtin ? (
-            <p className="muted small">
-              Les protocoles prédéfinis sont fixes. Créez le vôtre à partir de l'un d'eux pour
-              changer ses seuils.
-            </p>
-          ) : (
-            used && (
+              {!builtin && (
+                <Button variant="danger" disabled={used} onClick={() => setDeleting(true)}>
+                  Supprimer ce protocole
+                </Button>
+              )}
+            </div>
+            {builtin ? (
               <p className="muted small">
-                Suppression impossible : ce protocole est utilisé
-                {children.length > 0 && ` et sert de base à ${children.join(", ")}`}. Changez
-                d'abord le protocole de ses sources.
+                Les protocoles prédéfinis sont fixes. Créez le vôtre à partir de l'un d'eux pour
+                changer ses seuils.
               </p>
-            )
-          )}
-        </Panel>
+            ) : (
+              used && (
+                <p className="muted small">
+                  Suppression impossible : ce protocole est utilisé
+                  {children.length > 0 && ` et sert de base à ${children.join(", ")}`}. Changez
+                  d'abord le protocole de ses sources.
+                </p>
+              )
+            )}
+          </Panel>
+        )}
       </div>
       {deleting && <DeleteProtocol protocol={protocol} onClose={() => setDeleting(false)} />}
     </div>

@@ -1,44 +1,16 @@
 import createClient from "openapi-fetch";
 
-import { apiPath } from "../app/space";
+import { isRecorded } from "../app/space";
 import type { ErrorInfo } from "../types/api";
+import { sendToRecords } from "./demo/provider";
+import { ApiError, type Provider } from "./errors";
+import { sendToServer } from "./local";
 import type { paths } from "./schema";
 
-/** Refusal explained by the server, or failure to reach it (status 0). */
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly details: ErrorInfo["details"] = [],
-    readonly retryAfter?: number,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export { ApiError };
 
-const UNREACHABLE =
-  "Le serveur local de Vigie ne répond pas. Vérifiez que « vigie app » est lancé.";
-
-async function send(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const { method, headers, signal } = request;
-  // The body is read first: copied with the request it would be streamed, which browsers refuse
-  // without HTTP/2.
-  const body = method === "GET" ? undefined : await request.text();
-  try {
-    return await fetch(url.origin + apiPath(url.pathname) + url.search, {
-      method,
-      headers,
-      signal,
-      ...(body && { body }),
-    });
-  } catch (error) {
-    if (request.signal.aborted) throw error;
-    throw new ApiError(0, "unreachable", UNREACHABLE);
-  }
-}
+/** Every page reads through this function: nothing else knows where the data come from. */
+const send: Provider = isRecorded ? sendToRecords : sendToServer;
 
 export const api = createClient<paths>({
   baseUrl: window.location.origin,

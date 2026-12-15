@@ -68,7 +68,7 @@ export function Horizon({ sources }: { sources: SourceView[] }) {
   const enabled = sources.filter((source) => source.enabled);
   const capacity = PER_ARC * MAX_ARCS;
   const beacons = placeBeacons(enabled.slice(0, capacity), width, height);
-  const named = beacons.length <= MAX_NAMES && width / Math.max(1, beacons.length) > 52;
+  const named = beacons.length <= MAX_NAMES && width / Math.max(1, beacons.length) > 60;
   const base = height - 26;
   const crop = (name: string) => {
     const most = Math.max(10, Math.floor(width / Math.max(6, beacons.length) / 6.6));

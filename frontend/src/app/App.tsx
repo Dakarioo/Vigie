@@ -6,6 +6,7 @@ import { ToastProvider } from "../components/Toast";
 import { DemoGate } from "../features/demo/DemoGate";
 import { SessionGate } from "../features/SessionGate";
 import { LiveProvider } from "./live";
+import { isRecorded } from "./space";
 
 export const createQueryClient = () =>
   new QueryClient({
@@ -16,7 +17,10 @@ export const createQueryClient = () =>
         refetchOnWindowFocus: false,
         retry: (count, error) => error instanceof ApiError && error.status === 0 && count < 2,
         retryDelay: 800,
+        // The server is on this computer: it answers without a connection to the Internet.
+        networkMode: "always",
       },
+      mutations: { networkMode: "always" },
     },
   });
 
@@ -24,11 +28,15 @@ export function App({ client, children }: { client: QueryClient; children: React
   return (
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <SessionGate>
-          <DemoGate>
-            <LiveProvider>{children}</LiveProvider>
-          </DemoGate>
-        </SessionGate>
+        {isRecorded ? (
+          children
+        ) : (
+          <SessionGate>
+            <DemoGate>
+              <LiveProvider>{children}</LiveProvider>
+            </DemoGate>
+          </SessionGate>
+        )}
       </ToastProvider>
     </QueryClientProvider>
   );
