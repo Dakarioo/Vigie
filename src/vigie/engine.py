@@ -338,7 +338,6 @@ class VigieEngine:
             baseline = repository.active_baseline(source_id)
             state = repository.state(source_id)
             version = _version(repository, state)
-            session.rollback()
         if baseline is None or version is None:
             raise ConflictError(
                 f"Aucune structure n'a encore été observée pour la source « {source_id} »."

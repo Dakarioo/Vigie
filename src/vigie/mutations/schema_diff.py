@@ -325,6 +325,8 @@ def _compare_nulls(builder: _Builder, old: FieldProfile, new: FieldProfile) -> N
 def _compare_presence(
     builder: _Builder, old: FieldProfile, new: FieldProfile, tolerance: float
 ) -> None:
+    if not old.observations or not new.observations:
+        return  # a CSV file without any row
     before, after = old.presence_ratio, new.presence_ratio
     became_optional = old.always_present and not new.always_present
     if not became_optional and abs(before - after) < max(tolerance, 1e-9):

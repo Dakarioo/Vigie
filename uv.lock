@@ -1036,6 +1036,7 @@ name = "vigie-data"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
+    { name = "anyio" },
     { name = "apscheduler" },
     { name = "certifi" },
     { name = "httpcore" },
@@ -1061,6 +1062,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.16,<2" },
+    { name = "anyio", specifier = ">=4.5,<5" },
     { name = "apscheduler", specifier = ">=3.11,<4" },
     { name = "certifi", specifier = ">=2024.8.30" },
     { name = "httpcore", specifier = ">=1.0.7,<2" },
@@ -1069,7 +1071,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.2,<7" },
     { name = "rich", specifier = ">=14" },
     { name = "sqlalchemy", specifier = ">=2.0.40,<2.2" },
-    { name = "typer", specifier = ">=0.16" },
+    { name = "typer", specifier = ">=0.20" },
     { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2025.1" },
 ]
 

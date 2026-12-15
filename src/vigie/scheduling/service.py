@@ -68,6 +68,7 @@ class MonitoringService:
         self._scheduler.add_listener(self._on_overlap, EVENT_JOB_MAX_INSTANCES)
         self._sources: dict[str, tuple[SourceConfig, float]] = {}
         self._tasks: set[asyncio.Task[None]] = set()
+        self._active = False
         self.started = False
 
     async def run(self, stop: asyncio.Event) -> None:
@@ -79,6 +80,7 @@ class MonitoringService:
             await self.stop()
 
     async def start(self) -> None:
+        self._active = True
         self._scheduler.start(paused=True)
         await self.reload()
         self._scheduler.add_job(
@@ -96,8 +98,9 @@ class MonitoringService:
 
     async def stop(self) -> None:
         """No new verification starts. Those in progress get a limited time to finish."""
-        if not self._scheduler.running:
+        if not self._active:
             return
+        self._active = False
         self._scheduler.remove_all_jobs()
         pending = set(self._tasks)
         if pending:
@@ -107,6 +110,7 @@ class MonitoringService:
             if late:
                 await asyncio.wait(late)
         self._scheduler.shutdown(wait=False)
+        await asyncio.sleep(0)  # APScheduler stops during the next loop iteration
         self.started = False
         log_event(logger, logging.INFO, "service.stopped", interrupted=len(pending) and len(late))
 
@@ -158,7 +162,6 @@ class MonitoringService:
                 source_id: Repository(session).state(source_id).last_run_at
                 for source_id in [source.config.id for source in self._engine.registry.all()]
             }
-            session.rollback()
         return {source_id: moment for source_id, moment in states.items() if moment}
 
     async def _tick(self, source_id: str) -> None:

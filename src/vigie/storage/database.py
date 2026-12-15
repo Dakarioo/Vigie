@@ -56,7 +56,8 @@ class Database:
         event.listen(self._engine, "connect", _configure_connection)
         event.listen(self._engine, "begin", _begin)
         self._writer = self._engine.execution_options(vigie_write=True)
-        self._read_session = sessionmaker(self._engine, expire_on_commit=False)
+        # Reading must never write, even when a missing row is completed in memory.
+        self._read_session = sessionmaker(self._engine, expire_on_commit=False, autoflush=False)
         self._write_session = sessionmaker(self._writer, expire_on_commit=False)
 
     @classmethod
