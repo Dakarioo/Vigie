@@ -30,7 +30,7 @@ sources:
     description: Le volume passe de 20 à 4 produits à la troisième vérification.
     url: http://127.0.0.1:8765/json/volume-drop
     format: json
-    protocol: structure
+    protocol: complet
     interval_seconds: 30
 
   - name: Stations météo

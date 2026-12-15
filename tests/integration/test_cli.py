@@ -15,7 +15,7 @@ from vigie import __version__
 from vigie.cli import run
 from vigie.cli.context import THEME
 from vigie.cli.watch import watch_sources
-from vigie.config.loader import load_settings
+from vigie.config.loader import load_config, load_settings
 from vigie.demo.server import DemoServer
 
 Vigie = Callable[..., tuple[int, str]]
@@ -331,3 +331,30 @@ def test_demonstration_port_already_used(vigie: Vigie, web: DemoServer) -> None:
     code, output = vigie("demo", "serve", "--port", str(web.port))
     assert code == 5
     assert "déjà utilisé" in output
+
+
+def test_local_example_raises_the_announced_incidents(
+    ready: Vigie, web: DemoServer, tmp_path: Path
+) -> None:
+    example = Path(__file__).parents[2] / "examples" / "local-demo.yaml"
+    content = example.read_text(encoding="utf-8").replace(":8765", f":{web.port}")
+    (tmp_path / "demo.yaml").write_text(content, encoding="utf-8")
+    assert ready("config", "import", "demo.yaml")[0] == 0
+    for _ in range(3):
+        ready("check", "--all")
+    incidents = json.loads(ready("export")[1])["incidents"]
+    assert {item["source_id"]: item["rule"] for item in incidents} == {
+        "prix-devenu-texte": "schema.drift",
+        "catalogue-ampute": "volume.decrease",
+        "stations-meteo": "schema.drift",
+        "service-en-panne": "availability.reachable",
+        "donnees-perimees": "freshness.age",
+    }
+
+
+def test_public_examples_are_disabled() -> None:
+    examples = Path(__file__).parents[2] / "examples"
+    for name in ("public-sources.yaml", "protected-api.yaml"):
+        sources = load_config(examples / name).sources
+        assert sources
+        assert not any(source.enabled for source in sources)
