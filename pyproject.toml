@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+# The name "vigie" is already used on PyPI by an unrelated project. Only the
+# distribution name differs: the import package and the command remain "vigie".
+name = "vigie-data"
+dynamic = ["version"]
+description = "Surveillance automatisée des sources de données : disponibilité, structure, volumétrie, fraîcheur."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Antonin Cavory-Dupuis" }]
+keywords = ["data-observability", "data-engineering", "monitoring", "schema-drift"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: French",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Monitoring",
+    "Typing :: Typed",
+]
+dependencies = [
+    "alembic>=1.16,<2",
+    "apscheduler>=3.11,<4",
+    "certifi>=2024.8.30",
+    "httpcore>=1.0.7,<2",
+    "httpx>=0.28,<0.30",
+    "pydantic>=2.11,<3",
+    "pyyaml>=6.0.2,<7",
+    "rich>=14",
+    "sqlalchemy>=2.0.40,<2.2",
+    "typer>=0.16",
+    "tzdata>=2025.1; sys_platform == 'win32'",
+]
+
+[project.urls]
+Repository = "https://github.com/Dakarioo/Vigie"
+Issues = "https://github.com/Dakarioo/Vigie/issues"
+
+[project.scripts]
+vigie = "vigie.cli:main"
+
+[dependency-groups]
+dev = [
+    "build>=1.2",
+    "pytest>=8.3",
+    "pytest-asyncio>=1.0",
+    "pytest-cov>=6",
+    "ruff>=0.12",
+    "trustme>=1.2",
+]
+
+[tool.hatch.version]
+path = "src/vigie/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vigie"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.coverage.run]
+source = ["vigie"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "C4", "SIM", "PTH", "RUF"]
+ignore = [
+    "RUF001", # French typography in user-facing strings
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ASYNC"]
+"scripts/**" = ["S"]

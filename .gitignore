@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Vigie runtime files: never publish monitoring history, logs or exports
+data/
+logs/
+exports/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+/vigie.yaml
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
