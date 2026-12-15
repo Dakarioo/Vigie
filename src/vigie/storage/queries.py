@@ -33,12 +33,15 @@ class Page[T]:
 
 @dataclass(frozen=True, slots=True)
 class Window:
-    """Position in a list. The size is bounded whatever the caller asks for."""
+    """Position in a list. The size of a page is bounded whatever the caller asks for."""
 
     limit: int = 50
     offset: int = 0
+    everything: bool = False  # for the exports
 
     def apply[S: Select[Any]](self, query: S) -> S:
+        if self.everything:
+            return query
         return query.limit(max(1, min(self.limit, MAX_PAGE))).offset(max(0, self.offset))
 
 

@@ -9,6 +9,7 @@ import typer
 
 from vigie import __version__
 from vigie.cli import (
+    app_command,
     config_commands,
     demo_commands,
     incident_commands,
@@ -103,6 +104,7 @@ def init(ctx: typer.Context) -> None:
     console.print(f"{state} : {plain(settings.database)}")
 
 
+app_command.register(app)
 source_commands.register(app)
 config_commands.register(app)
 monitoring_commands.register(app)

@@ -56,6 +56,7 @@ from vigie.models.results import (
     SchemaBaseline,
     SchemaMutation,
     SchemaSnapshot,
+    SchemaVersion,
 )
 from vigie.mutations.fingerprints import canonical_json, sha256
 from vigie.mutations.schema_diff import compare_schemas, is_conclusive
@@ -382,6 +383,36 @@ class VigieEngine:
             )
         snapshot = SchemaSnapshot.model_validate(version.snapshot)
         return baseline, snapshot, _drift(source, baseline, snapshot, self.clock())
+
+    def compare_with_previous(
+        self, source_id: str
+    ) -> tuple[SchemaVersion, SchemaVersion, list[SchemaMutation]] | None:
+        """Last structural change: the current structure and the one observed before it."""
+        source = self.registry.get(source_id).effective
+        with self.database.read() as session:
+            repository = Repository(session)
+            current = _version(repository, repository.state(source_id))
+            versions = repository.versions(source_id)
+        if current is None:
+            return None
+        previous = next((item for item in versions if item.id != current.id), None)
+        if previous is None:
+            return None
+        latest = SchemaVersion.model_validate(current)
+        config = source.checks.structure
+        return (
+            previous,
+            latest,
+            compare_schemas(
+                previous.snapshot,
+                latest.snapshot,
+                source_id=source_id,
+                reference="previous",
+                detected_at=latest.first_seen_at,
+                presence_tolerance=config.presence_tolerance,
+                severities=config.severities,
+            ),
+        )
 
     def approve_schema(
         self, source_id: str, *, version_id: int | None = None, note: str = ""

@@ -28,6 +28,7 @@ dependencies = [
     "anyio>=4.5,<5",
     "apscheduler>=3.11,<4",
     "certifi>=2024.8.30",
+    "fastapi>=0.120,<1",
     "httpcore>=1.0.7,<2",
     "httpx>=0.28,<0.30",
     "pydantic>=2.11,<3",
@@ -36,6 +37,7 @@ dependencies = [
     "sqlalchemy>=2.0.40,<2.2",
     "typer>=0.20",
     "tzdata>=2025.1; sys_platform == 'win32'",
+    "uvicorn>=0.38,<1",
 ]
 
 [project.urls]
@@ -59,7 +61,7 @@ dev = [
 path = "src/vigie/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/vigie"]
+packages = ["src/vigie", "src/vigie_server"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml"]
@@ -72,7 +74,7 @@ addopts = "-ra --strict-markers"
 filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.coverage.run]
-source = ["vigie"]
+source = ["vigie", "vigie_server"]
 branch = true
 
 [tool.coverage.report]

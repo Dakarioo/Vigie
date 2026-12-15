@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import Any, Literal
 
@@ -66,38 +67,37 @@ def export_csv(
     session: Session, dataset: Dataset, source_id: str | None, since: datetime | None
 ) -> str:
     repository = Repository(session)
-    rows: list[dict[str, Any]]
-    if dataset == "checks":
-        rows = [_check_row(check) for check in repository.runs(source_id, since=since)]
-    elif dataset == "metrics":
-        rows = [
-            {
-                "run_id": check.run_id,
-                "source_id": check.source_id,
-                "started_at": check.started_at,
-                **metric.model_dump(),
-            }
-            for check in repository.runs(source_id, since=since)
-            for metric in check.metrics
-        ]
+    items: Sequence[CheckResult | SchemaMutation | Incident]
+    if dataset in ("checks", "metrics"):
+        items = repository.runs(source_id, since=since)
     elif dataset == "mutations":
-        rows = [_record(item) for item in repository.mutations(source_id, since=since)]
+        items = repository.mutations(source_id, since=since)
     else:
-        rows = [_record(item) for item in repository.incidents(source_id, since=since)]
+        items = repository.incidents(source_id, since=since)
+    return to_csv(dataset, items)
+
+
+def to_csv(dataset: Dataset, items: Iterable[CheckResult | SchemaMutation | Incident]) -> str:
+    """CSV of results that were already selected, so that a filter applies to the export."""
+    rows: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, CheckResult):
+            rows.append(item.model_dump())
+        elif dataset == "metrics":
+            context = {
+                "run_id": item.run_id,
+                "source_id": item.source_id,
+                "started_at": item.started_at,
+            }
+            rows += [{**context, **metric.model_dump()} for metric in item.metrics]
+        else:
+            rows.append({**item.model_dump(), "attempts": len(item.attempts)})
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
     columns = _COLUMNS[dataset]
     writer.writerow(columns)
     writer.writerows([[_cell(row.get(column)) for column in columns] for row in rows])
     return output.getvalue()
-
-
-def _check_row(check: CheckResult) -> dict[str, Any]:
-    return {**check.model_dump(), "attempts": len(check.attempts)}
-
-
-def _record(item: SchemaMutation | Incident) -> dict[str, Any]:
-    return item.model_dump()
 
 
 def _cell(value: Any) -> Any:

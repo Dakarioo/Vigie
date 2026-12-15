@@ -5,6 +5,9 @@ Rejected values are never repeated: they may contain a secret pasted by mistake.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Any
+
 from pydantic import ValidationError
 
 from vigie.utils.text import clean
@@ -38,8 +41,13 @@ _MESSAGES = {
 
 
 def describe_errors(error: ValidationError) -> list[str]:
+    return describe_items(error.errors(include_url=False, include_input=False))
+
+
+def describe_items(items: Iterable[Any]) -> list[str]:
+    """``location : message`` lines for a list of Pydantic error items."""
     lines = []
-    for item in error.errors(include_url=False, include_input=False):
+    for item in items:
         location = ".".join(clean(part, 60) for part in item["loc"]) or "configuration"
         context = item.get("ctx", {})
         if item["type"] == "value_error":
