@@ -1,7 +1,10 @@
 # Mesures de performance
 
-Mesures réalisées le 15 décembre 2026 avec [scripts/benchmark.py](../scripts/benchmark.py), sur des sources
-simulées locales. Aucun service public n'a été sollicité.
+Mesures réalisées le 15 décembre 2026 sur des sources simulées locales. Aucun service public n'a été sollicité.
+Les premières sections concernent le moteur et datent de la version 0.1.0. La dernière concerne
+[l'application web](#application-web), en version 0.2.0.
+
+Le moteur est mesuré avec [scripts/benchmark.py](../scripts/benchmark.py).
 
 ```shell
 uv run python scripts/benchmark.py
@@ -82,3 +85,91 @@ Durées d'une réponse, sans réseau ni base.
 - Avec 50 ms de latence, le débit baisse entre 50 et 100 sources (79 puis 56 vérifications par seconde).
   La cause n'a pas été recherchée.
 - La connexion est locale et sans TLS.
+
+## Application web
+
+Mesures du 15 décembre 2026 avec [scripts/benchmark_web.py](../scripts/benchmark_web.py), version 0.2.0, sur la
+même machine.
+
+```shell
+uv run python scripts/benchmark_web.py --browser
+```
+
+### Conditions
+
+- L'application compilée tourne dans son propre processus, avec une base neuve pour chaque cas.
+- Chaque source est vérifiée une fois pour de vrai, puis son résultat est copié dans le passé, toutes les 5
+  minutes. **Seul le volume de l'historique est synthétique** : la forme des lignes est celle du moteur.
+- API : médiane de 15 lectures successives, après une lecture ignorée.
+- Pages : médiane de 5 ouvertures dans Chrome, cache vidé, jusqu'à l'apparition du premier graphique ou de
+  l'Horizon. Fenêtre de 1440 × 900.
+- 20 vérifications simultanées au maximum (5 par défaut).
+
+### Résultats
+
+| Sources | Jours | Vérifications | Base | Démarrage | Mémoire maximale |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 1 | 2 880 | 5 Mo | 1,9 s | 127 Mo |
+| 50 | 1 | 14 400 | 26 Mo | 1,4 s | 132 Mo |
+| 100 | 1 | 28 800 | 51 Mo | 1,5 s | 138 Mo |
+| 10 | 30 | 86 400 | 154 Mo | 1,7 s | 140 Mo |
+| 50 | 7 | 100 800 | 179 Mo | 1,4 s | 136 Mo |
+
+Réponses de l'API, en médiane :
+
+| Sources | Jours | Vue d'ensemble, 24 h | Liste des sources | Signaux, 24 h | Signaux, 30 jours | Page d'historique |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 1 | 19 ms | 18 ms | 19 ms | 19 ms | 10 ms |
+| 50 | 1 | 27 ms | 32 ms | 16 ms | 15 ms | 7 ms |
+| 100 | 1 | 38 ms | 41 ms | 16 ms | 15 ms | 7 ms |
+| 10 | 30 | 108 ms | 103 ms | 26 ms | 249 ms | 16 ms |
+| 50 | 7 | 50 ms | 69 ms | 21 ms | 67 ms | 11 ms |
+
+Ouverture des pages, en médiane et au maximum :
+
+| Sources | Jours | Observatoire | Signaux sur 30 jours |
+| ---: | ---: | ---: | ---: |
+| 10 | 1 | 277 ms (290) | 280 ms (292) |
+| 50 | 1 | 289 ms (389) | 290 ms (378) |
+| 100 | 1 | 324 ms (391) | 412 ms (885) |
+| 10 | 30 | 394 ms (407) | 883 ms (913) |
+| 50 | 7 | 294 ms (380) | 893 ms (903) |
+
+Lecture de la liste des sources pendant la vérification de toutes les sources :
+
+| Sources | Jours | Durée du passage | Lectures effectuées | Médiane | Maximum |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 1 | 0,3 s | 3 | 43 ms | 78 ms |
+| 50 | 1 | 1,1 s | 8 | 78 ms | 100 ms |
+| 100 | 1 | 2,5 s | 13 | 107 ms | 188 ms |
+| 10 | 30 | 0,4 s | 1 | 207 ms | 207 ms |
+| 50 | 7 | 1,2 s | 4 | 140 ms | 152 ms |
+
+### Taille de l'interface
+
+| Élément | Poids | Compressé (gzip) |
+| --- | ---: | ---: |
+| JavaScript commun | 400 Ko | 125 Ko |
+| Page chargée à la demande | 3 à 17 Ko | 2 à 7 Ko |
+| Trois polices | 257 Ko | déjà compressées |
+| Illustration de l'accueil | 275 Ko | déjà compressée |
+
+Une première ouverture transfère 740 à 920 Ko, sans compression puisque le serveur est local.
+
+### Lecture
+
+- Aux volumes mesurés, l'Observatoire s'ouvre en moins d'une demi-seconde.
+- **Le temps de lecture dépend surtout du nombre de vérifications dans la période demandée**, pas du nombre de
+  sources. Trente jours d'une source à 5 minutes représentent 8 640 mesures.
+- L'interface répond pendant une vérification générale, deux à trois fois plus lentement qu'au repos dans la
+  plupart des cas. Le petit nombre de lectures rend ces valeurs indicatives.
+- Chaque vérification copiée occupe environ 1,9 Ko. Une source vérifiée toutes les 5 minutes pendant 90 jours
+  occuperait donc de l'ordre de 50 Mo. Cette extrapolation n'a pas été mesurée. Elle est plus basse que celle du
+  moteur plus haut, car une première vérification enregistre aussi la structure et la référence.
+
+### Limites
+
+- Une seule machine, un seul navigateur, une connexion locale.
+- Toutes les sources répondent de la même façon et n'ont ni mutation ni incident. Un historique varié coûterait
+  davantage au journal.
+- Les historiques de 90 jours et les bases de plus de 180 Mo n'ont pas été mesurés.

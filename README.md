@@ -6,6 +6,8 @@ Vigie surveille les sources de données dont dépendent vos traitements : API JS
 points d'accès HTTP. Il signale qu'une source ne répond plus, mais aussi qu'elle répond avec un champ en
 moins, un type différent, quatre fois moins de lignes ou des données périmées.
 
+![L'Observatoire de Vigie, sur des sources simulées](docs/screenshots/observatory.png)
+
 ## Le problème
 
 Une API peut répondre 200 en 50 ms et casser un pipeline : le champ `price` est devenu un texte, la liste
@@ -37,8 +39,8 @@ Catalogue simulé  Disponible  HTTP 200, 3 ms, structure modifiée
 - **Surveillance continue** qui reprend après une interruption et signale les périodes non observées.
 - **Historique local** dans SQLite, rapports Markdown, exports JSON et CSV.
 
-L'interface est une ligne de commande. Le moteur s'utilise aussi
-[depuis Python](examples/use_as_library.py).
+Trois façons de l'utiliser, sur la même base : une application web locale, une ligne de commande et
+[Python](examples/use_as_library.py).
 
 ## Installation
 
@@ -47,13 +49,37 @@ macOS.
 
 ```shell
 pip install git+https://github.com/Dakarioo/Vigie.git
-vigie demo run
+vigie app --demo
 ```
 
 La démonstration fonctionne sans Internet, sur des sources simulées. Vigie n'est pas publié sur PyPI : le
 paquet nommé `vigie` qui s'y trouve est un autre projet.
 
-## Premiers pas
+## L'application web
+
+```shell
+vigie app
+```
+
+Le navigateur s'ouvre sur `http://127.0.0.1:8710`. L'adresse affichée dans le terminal contient la clé de la
+session : ne la partagez pas. Ctrl+C arrête l'application. La surveillance ne démarre que si vous la lancez.
+
+| Module | Question traitée |
+| --- | --- |
+| Observatoire | Que se passe-t-il maintenant ? |
+| Sources | Que surveille-t-on, à quelle fréquence, avec quel résultat ? |
+| Signaux | Comment évoluent la disponibilité, la latence, le volume et la fraîcheur ? |
+| Mutations | Qu'est-ce qui a changé dans la structure, et faut-il l'accepter ? |
+| Incidents | Qu'est-ce qui demande une action ? |
+| Protocoles | Quelles règles s'appliquent, et à quelles sources ? |
+
+| Signaux | Mutations |
+| --- | --- |
+| ![Disponibilité, latence et volume d'une source](docs/screenshots/signals.png) | ![Comparaison d'une structure à sa référence](docs/screenshots/mutations.png) |
+
+D'autres captures sont dans [docs/screenshots](docs/screenshots/). Toutes montrent des données simulées.
+
+## Premiers pas en ligne de commande
 
 ```shell
 vigie init
@@ -89,6 +115,7 @@ Toutes les options sont décrites dans [docs/configuration.md](docs/configuratio
 
 | Commande | Rôle |
 | --- | --- |
+| `vigie app` | Ouvrir l'application web locale |
 | `vigie check ID` ou `--all` | Vérifier maintenant. Code de sortie 1 en cas d'anomalie |
 | `vigie watch` | Surveiller en continu jusqu'à Ctrl+C |
 | `vigie status` | Dernier état de chaque source |
@@ -105,7 +132,8 @@ Toutes les options sont décrites dans [docs/configuration.md](docs/configuratio
 
 ```mermaid
 flowchart LR
-    C[Ligne de commande] --> M[Moteur]
+    W[Application web] --> M[Moteur]
+    C[Ligne de commande] --> M
     P[Planificateur] --> M
     M --> H[Collecte HTTP protégée]
     H --> S[(Sources)]
@@ -115,12 +143,14 @@ flowchart LR
     I --> B
 ```
 
-L'architecture est détaillée dans [docs/architecture](docs/architecture/README.md). Les définitions, les
+L'architecture est détaillée pour le [moteur](docs/architecture/README.md) et pour
+l'[application web](docs/architecture/WEB_ARCHITECTURE.md). Les définitions, les
 règles d'alerte et leurs limites sont dans la [méthodologie](METHODOLOGY.md).
 
 ## Confidentialité
 
-Tout reste sur votre machine, sans télémétrie. Les réponses des sources ne sont pas conservées : seuls les
+Tout reste sur votre machine, sans télémétrie. L'application n'écoute que sur `127.0.0.1` et demande une clé
+renouvelée à chaque démarrage. Les réponses des sources ne sont pas conservées : seuls les
 mesures, les noms et types de champs et des empreintes le sont. Les secrets restent dans des variables
 d'environnement. Le modèle de menace est décrit dans [SECURITY.md](SECURITY.md).
 
@@ -129,7 +159,8 @@ d'environnement. Le modèle de menace est décrit dans [SECURITY.md](SECURITY.md
 - Les adresses locales et privées sont refusées, donc les API internes ne peuvent pas être surveillées.
 - Seule la réponse reçue est analysée : Vigie ne parcourt pas les pages d'une API.
 - Aucune notification n'est envoyée. Le code de sortie et les exports permettent d'en brancher une.
-- La surveillance s'arrête avec le processus `vigie watch`. Un seul suffit par base.
+- La surveillance s'arrête avec `vigie app` ou `vigie watch`. Un seul des deux surveille une base à la fois.
+- L'application est prévue pour une personne, sur son ordinateur. Elle n'a pas de comptes.
 - Une structure identique ne garantit pas des valeurs exactes.
 
 ## Projet

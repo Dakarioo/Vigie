@@ -4,6 +4,29 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 [versionnage sémantique](https://semver.org/lang/fr/). Avant la version 1.0, l'API Python et le
 schéma de configuration peuvent encore évoluer.
 
+## [0.2.0] - 2026-12-15
+
+Application web locale au-dessus du moteur. La ligne de commande reste entièrement utilisable.
+
+### Ajouté
+
+- Commande `vigie app` : serveur local sur `127.0.0.1`, protégé par une clé de session.
+- Six modules : Observatoire, Sources, Signaux, Mutations, Incidents et Protocoles.
+- Ajout, essai, modification, activation et suppression de sources depuis l'interface.
+- Protocoles personnels, import et export de la configuration YAML avec aperçu des changements.
+- Surveillance démarrée et arrêtée depuis l'interface, pages actualisées sans nouvelle vérification.
+- Mode démonstration séparé, avec événements à provoquer.
+- Exports de l'historique, des mutations et des incidents.
+- Contrôle de l'unicité du planificateur : `vigie watch` et l'application ne surveillent jamais la même base
+  en même temps.
+- Identité visuelle du projet.
+
+### Modifié
+
+- `vigie watch` refuse de démarrer si la base est déjà surveillée.
+- La base est mise à jour à la première ouverture (migration 0002, table `monitor_sessions`).
+- L'agent HTTP par défaut devient `Vigie/0.2`.
+
 ## [0.1.0] - 2026-12-15
 
 Première version du moteur de surveillance, utilisable en ligne de commande et en bibliothèque.

@@ -3,19 +3,17 @@
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 01. Fondations et moteur | Collecte, contrôles, mutations, incidents, planification, historique, ligne de commande | Développée, voir le [rapport](docs/development/PHASE_01_REPORT.md) |
-| 02. Application web | API locale et interface graphique au-dessus du moteur | Non commencée |
+| 02. Application web | API locale et interface graphique au-dessus du moteur | Développée, voir le [rapport](docs/development/PHASE_02_REPORT.md) |
 | 03. Audit et publication | Revue de sécurité et d'accessibilité, documentation finale, version publiée | Non commencée |
 
-## Phase 02 : intentions
+## Phase 03 : intentions
 
-Rien de ce qui suit n'existe dans la version actuelle. Ces choix restent à confirmer.
+Rien de ce qui suit n'est commencé. Ces choix restent à confirmer.
 
-- API HTTP locale (FastAPI envisagé) appelant le moteur sans dupliquer ses règles.
-- Interface inspirée d'un observatoire : les sources seraient placées sur un radar selon leur état.
-- Modules envisagés : Observatoire, Sources, Signaux, Mutations, Incidents, Protocoles.
-- Palette envisagée : `#101B2A`, `#15283D`, `#63BAEA`, `#E0F2FF`, `#54CDA2`, `#E5AC52`, `#EF8087`.
-
-Le moteur restera utilisable seul, en ligne de commande ou en bibliothèque.
+- Corrections issues de l'usage réel et des relectures humaines listées dans les rapports.
+- Revue de la sécurité du serveur local et de l'accessibilité avec un lecteur d'écran.
+- Validation de l'identité visuelle et des droits de ses ressources.
+- Présentation du projet sur GitHub Pages et publication d'une version.
 
 ## Hors périmètre à ce stade
 

@@ -1,7 +1,7 @@
 # Utilisation de l'intelligence artificielle
 
-La phase 01 de Vigie a été développée avec Claude Code (modèle Claude Opus 5.5, Anthropic), à partir d'un
-cahier des charges fourni par le propriétaire du projet. Les commits concernés portent la mention
+Les phases 01 et 02 de Vigie ont été développées avec Claude Code (modèle Claude Opus 5.5, Anthropic), à partir
+de deux cahiers des charges fournis par le propriétaire du projet. Les commits concernés portent la mention
 `Co-Authored-By: Claude`.
 
 Vigie lui-même n'utilise aucune IA. La détection repose sur des règles documentées et aucune donnée n'est
@@ -16,7 +16,14 @@ envoyée à un service d'IA.
 | Exigences de sécurité, de confidentialité et de tests, technologies de base demandées | Propriétaire |
 | Règles précises : seuils, gravités, fenêtre de volume, traitement des tableaux vides et des 304 | IA, à partir des exigences |
 | Architecture détaillée, modèle de données, protection au niveau de la connexion | IA |
-| Code, tests, exemples, script de mesure et documentation | IA |
+| Code, tests, exemples, scripts de mesure et documentation | IA |
+| Modules, parcours, stack de base et exigences de l'application web | Propriétaire |
+| Identité visuelle : direction maritime, nom et domaine | Propriétaire |
+| Identité visuelle : logo, illustrations, palette et maquettes | Produits avec assistance d'une IA, à la demande du propriétaire |
+| Architecture web, protections du serveur local, composants, adaptation des maquettes | IA |
+
+Le détail des ressources graphiques et de leurs droits est dans
+[l'intégration de l'identité](docs/design/IDENTITY_INTEGRATION.md).
 
 ## Validations automatisées réellement exécutées
 
@@ -27,16 +34,24 @@ envoyée à un service d'IA.
 - Deux vérifications réelles de chacune des quatre sources publiques d'exemple.
 - Construction du paquet et installation dans un environnement vierge.
 - Mesures de performance.
+- Interface : analyse statique, types, tests de composants et parcours complets dans un navigateur, avec le
+  serveur et le moteur réels.
+- Règles automatiques d'accessibilité (axe) sur chaque écran.
 
-Les résultats chiffrés sont dans le [rapport de la phase 01](docs/development/PHASE_01_REPORT.md). Les tests
-ont été écrits par la même IA que le code : ils peuvent partager ses erreurs d'interprétation.
+L'IA a aussi examiné des captures de chaque écran et les a comparées aux maquettes. **Cet examen n'est pas une
+validation humaine.**
+
+Les résultats chiffrés sont dans les rapports des phases [01](docs/development/PHASE_01_REPORT.md) et
+[02](docs/development/PHASE_02_REPORT.md). Les tests ont été écrits par la même IA que le code : ils peuvent partager ses erreurs d'interprétation.
 
 ## Validations humaines restantes
 
 Aucune relecture humaine du code n'était terminée lors de la rédaction de ce document. Restent à faire :
 
 - relire les règles de détection et leurs gravités au regard d'un usage réel ;
-- relire le module `security`, en particulier `network.py` ;
+- relire le module `security`, en particulier `network.py`, et celui du serveur local ;
+- valider l'identité visuelle, les droits de ses ressources et les écarts avec les maquettes ;
+- essayer l'interface avec un lecteur d'écran et avec des personnes qui ne la connaissent pas ;
 - surveiller quelques sources réelles pendant plusieurs semaines et évaluer les fausses alertes ;
 - vérifier le texte français de l'interface et de la documentation ;
 - consulter les conditions d'utilisation de chaque source publique avant de l'activer.

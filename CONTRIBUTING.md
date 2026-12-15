@@ -14,6 +14,30 @@ cd Vigie
 uv sync
 ```
 
+L'interface demande aussi [Node.js](https://nodejs.org/) 22.22 ou plus récent :
+
+```shell
+cd frontend
+npm ci
+```
+
+## Développer l'interface
+
+`scripts/start-dev.sh`, ou `scripts/start-dev.ps1` sous Windows, lance le serveur et l'interface rechargée à
+chaque modification. Ouvrez l'adresse affichée par Vigie. Les options sont transmises à `vigie app`, par exemple
+`--demo`. Avec un autre port que 8710, indiquez aussi l'adresse du serveur dans `VIGIE_SERVER`.
+
+L'interface livrée est compilée dans `src/vigie_server/static` et versionnée. Après une modification de
+`frontend/` ou de `METHODOLOGY.md`, lancez `npm run build` et ajoutez le résultat au commit.
+
+Après une modification de l'API :
+
+```shell
+uv run python scripts/export_contracts.py     # contrat et libellés
+uv run python scripts/record_fixtures.py      # réponses utilisées par les tests de l'interface
+cd frontend && npm run contracts              # types TypeScript
+```
+
 ## Vérifier une modification
 
 ```shell
@@ -22,7 +46,20 @@ uv run ruff format .
 uv run pytest --cov
 ```
 
-La CI exécute ces contrôles sous Linux et Windows et refuse une couverture inférieure à 85 %. macOS n'en fait
+Dans `frontend/` :
+
+```shell
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test:coverage
+npx playwright install chromium   # une seule fois
+npm run e2e
+```
+
+Les parcours `e2e` ouvrent l'application compilée, avec le vrai serveur et le vrai moteur, sur une source simulée.
+
+La CI exécute ces contrôles sous Linux et Windows et refuse une couverture Python inférieure à 85 %. macOS n'en fait
 pas partie : un retour d'exécution des tests sur ce système est bienvenu.
 
 ## Conventions

@@ -18,6 +18,8 @@ Vigie envoie des requêtes vers des adresses configurées et traite des réponse
 | Un secret fuit par les logs, les rapports ou la base | Seul le nom de la variable est enregistré, messages masqués |
 | Un nom de champ contient du code (terminal, Markdown, tableur) | Caractères de contrôle retirés, texte échappé |
 | Une configuration YAML contient du code | Chargement sûr, schéma strict, taille limitée à 1 Mo |
+| Un site ouvert dans le navigateur appelle l'application locale | Hôte, origine et session contrôlés |
+| Un autre programme ou utilisateur de la machine appelle l'application | Jeton aléatoire exigé, même en lecture |
 
 La personne qui modifie la configuration et celle qui a accès au compte système sont considérées comme
 de confiance. Vigie n'a pas de gestion d'utilisateurs.
@@ -40,6 +42,43 @@ de confiance. Vigie n'a pas de gestion d'utilisateurs.
 **Exception unique.** `demo_server_port` autorise l'adresse littérale `127.0.0.1` sur un port précis, pour
 le serveur de démonstration. Un nom qui se résout en `127.0.0.1` reste refusé. Retirez ce réglage en usage
 normal : il permettrait de contacter tout service local écoutant sur ce port.
+
+## Application web locale
+
+`vigie app` écoute uniquement sur `127.0.0.1`. Aucune option ne permet d'écouter sur une autre adresse. Une
+adresse locale n'est pas une protection suffisante : tout programme de la machine peut s'y connecter, et toute
+page web peut essayer. Chaque requête passe donc par ces contrôles :
+
+- **Session.** Un jeton aléatoire de 256 bits est créé à chaque démarrage. L'adresse affichée dans le terminal
+  l'échange contre un cookie `HttpOnly` et `SameSite=Strict`. Toute l'API l'exige, sauf la sonde `health`, qui ne
+  donne que la version.
+- **Hôte.** Seuls `127.0.0.1` et `localhost`, avec le bon port, sont acceptés. Un domaine hostile qui pointe vers
+  la machine est refusé.
+- **Origine.** Une requête envoyée par un autre site ou un autre port est refusée. Une modification sans origine
+  connue l'est aussi. Aucun en-tête CORS n'est émis.
+- **Contenu.** La politique de sécurité (CSP) n'autorise que les fichiers de l'application, sans script en ligne
+  ni intégration dans une autre page. Les textes reçus des sources sont toujours affichés comme du texte.
+- **Limites.** Taille des requêtes, nombre de flux et fréquence des vérifications, des essais et des exports.
+
+Les adresses saisies dans l'interface suivent les mêmes règles réseau que la ligne de commande, y compris le bouton
+d'essai d'une source. Le moteur de la démonstration peut contacter son propre serveur simulé, sur un seul port. Le
+moteur principal n'hérite pas de cette autorisation.
+
+L'interface n'affiche et n'exporte que les noms des variables d'environnement. Une valeur en clair reconnue comme
+sensible est refusée à la saisie.
+
+### Risques restants
+
+- **Les programmes lancés sous votre compte** peuvent lire la base et les fichiers sans passer par l'application.
+  Le jeton ne protège pas contre eux.
+- **L'adresse d'ouverture contient le jeton.** Elle apparaît dans le terminal et peut être visible dans la liste
+  des processus au moment où le navigateur s'ouvre. Sur une machine partagée, utilisez `--no-browser` et ouvrez
+  l'adresse vous-même. Le jeton cesse d'être valable à l'arrêt.
+- **Les extensions du navigateur** autorisées sur toutes les pages peuvent lire l'application.
+- La connexion locale n'est pas chiffrée. Un administrateur de la machine peut l'observer.
+- Rediriger le port vers un réseau (tunnel, proxy, conteneur) sort de l'usage prévu et n'est pas protégé.
+- L'option de développement `--dev-origin`, absente de l'aide, autorise une origine supplémentaire. Ne l'utilisez
+  pas en usage normal.
 
 ## Secrets
 
@@ -70,7 +109,7 @@ Vigie n'envoie aucune télémétrie et ne contacte que les sources configurées.
 - Derrière un proxy d'entreprise obligatoire, Vigie ne fonctionne pas.
 - Une source peut orienter les messages affichés par le choix de ses noms de champs. Ils sont neutralisés
   à l'affichage mais restent des textes non fiables.
-- Aucun audit de sécurité externe n'a été réalisé.
+- Aucun audit de sécurité indépendant n'a été réalisé, ni du moteur, ni de l'application web.
 
 ## Bonnes pratiques
 

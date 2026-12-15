@@ -1,7 +1,7 @@
 # Architecture
 
-Vigie est une bibliothèque Python dont la ligne de commande est le premier client. Le moteur ne dépend ni
-de l'affichage, ni du planificateur : une future interface pourra l'appeler de la même façon.
+Vigie est une bibliothèque Python. La ligne de commande et l'[application web](WEB_ARCHITECTURE.md) en sont les
+clients. Le moteur ne dépend ni de l'affichage, ni du planificateur.
 
 ## Vue générale
 
@@ -9,10 +9,13 @@ de l'affichage, ni du planificateur : une future interface pourra l'appeler de l
 flowchart TB
     subgraph Clients
         CLI[cli]
+        WEB[vigie_server]
         SCH[scheduling]
         LIB[Code Python]
     end
     CLI --> ENG[engine]
+    WEB --> ENG
+    WEB --> SCH
     SCH --> ENG
     LIB --> ENG
     ENG --> REG[sources : registre]
@@ -25,6 +28,7 @@ flowchart TB
     ENG --> STO
     INC --> STO
     CLI --> ANA[analytics et reporting]
+    WEB --> ANA
     ANA --> STO
 ```
 
@@ -108,6 +112,8 @@ erDiagram
     check_runs ||--o{ schema_changes : "constatées par"
     incidents ||--o{ incident_events : "événements"
 ```
+
+La table `monitor_sessions`, indépendante des sources, garantit qu'un seul planificateur travaille sur la base.
 
 - Les dates sont en UTC. Une date sans fuseau est refusée à l'écriture.
 - Supprimer une source supprime tout son historique.

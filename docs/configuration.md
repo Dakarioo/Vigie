@@ -11,6 +11,10 @@ Vigie lit `vigie.yaml` dans le dossier courant, ou le fichier indiqué par `vigi
 erreur, pour qu'une faute de frappe ne soit pas ignorée en silence. Des exemples complets sont dans
 [examples/](../examples/).
 
+L'application web (`vigie app`) lit la même section `settings` au démarrage et modifie la même base. Son port se
+choisit avec `--port` (8710 par défaut). La page Configuration importe un fichier après avoir montré ce qui
+changerait.
+
 Les durées s'écrivent en secondes ou avec une unité : `30s`, `5m`, `1h`, `7d`.
 
 ## settings
