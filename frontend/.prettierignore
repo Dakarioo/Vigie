@@ -1,0 +1,10 @@
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+src/api/openapi.json
+src/api/contract.json
+src/api/schema.d.ts
+src/assets
+src/styles/tokens.css

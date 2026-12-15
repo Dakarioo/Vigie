@@ -34,3 +34,9 @@ exports/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Frontend
+node_modules/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/

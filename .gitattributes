@@ -1,2 +1,8 @@
 * text=auto eol=lf
 *.png binary
+*.webp binary
+*.woff2 binary
+*.ico binary
+src/vigie_server/static/** -diff linguist-generated
+frontend/src/api/schema.d.ts linguist-generated
+frontend/src/test/recorded.json linguist-generated

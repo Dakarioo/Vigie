@@ -1,0 +1,207 @@
+@font-face {
+  font-family: Cinzel;
+  src: url("../assets/fonts/cinzel.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../assets/fonts/source-sans-3.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/ibm-plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Additions to the tokens of the identity: meanings, all built from its values. */
+:root {
+  --danger-fond: color-mix(in srgb, var(--vigie-erreur) 14%, transparent);
+  --alerte-fond: color-mix(in srgb, var(--vigie-alerte) 11%, transparent);
+  --succes-fond: color-mix(in srgb, var(--vigie-succes) 11%, transparent);
+  --info-fond: color-mix(in srgb, var(--vigie-info) 11%, transparent);
+  --neutre-fond: color-mix(in srgb, var(--vigie-inconnu) 10%, transparent);
+  --filet-doux: 1px solid color-mix(in srgb, var(--vigie-brume) 62%, transparent);
+  --entete: 68px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--vigie-fond);
+  color: var(--vigie-texte);
+  font: 400 var(--vigie-corps) / 22px var(--vigie-police-ui);
+  scrollbar-color: var(--vigie-brume) var(--vigie-noir);
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+}
+
+a {
+  color: var(--vigie-action);
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+:focus-visible {
+  outline: var(--vigie-anneau);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+h1:focus-visible,
+main:focus-visible {
+  outline: none;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+code,
+.data {
+  font-family: var(--vigie-police-data);
+  font-size: var(--vigie-donnee);
+  font-variant-ligatures: none;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--vigie-secondaire);
+}
+
+.small {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.text-success {
+  color: var(--vigie-succes);
+}
+
+.text-warning {
+  color: var(--vigie-alerte);
+}
+
+.text-error {
+  color: var(--vigie-erreur);
+}
+
+.text-info {
+  color: var(--vigie-info);
+}
+
+.text-neutral {
+  color: var(--vigie-inconnu);
+}
+
+.fill-success {
+  background: var(--vigie-succes);
+}
+
+.fill-warning {
+  background: var(--vigie-alerte);
+}
+
+.fill-error {
+  background: var(--vigie-erreur);
+}
+
+.fill-info {
+  background: var(--vigie-info);
+}
+
+.fill-neutral {
+  background: var(--vigie-inconnu);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,411 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--vigie-rail) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: var(--vigie-rayon);
+  background: var(--vigie-action);
+  color: var(--vigie-noir);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Rail */
+
+.rail {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 28px 16px 20px;
+  overflow: hidden auto;
+  border-right: var(--vigie-filet);
+  background: var(--vigie-noir);
+  scrollbar-width: thin;
+}
+
+.rail-logo {
+  align-self: flex-start;
+  margin: 0 0 42px 12px;
+}
+
+.rail-title {
+  margin: 0 0 16px 15px;
+  color: var(--vigie-secondaire);
+  font: 400 11px / 16px var(--vigie-police-data);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rail nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 6px;
+  padding: 0 14px;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  color: var(--vigie-texte);
+  font-size: 17px;
+  text-decoration: none;
+  gap: 14px;
+  transition: background var(--vigie-rapide);
+}
+
+.rail nav a:hover {
+  background: var(--vigie-survol);
+}
+
+.rail nav a[aria-current="page"] {
+  border-left-color: var(--vigie-accent);
+  background: var(--vigie-actif);
+  color: var(--vigie-action);
+  font-weight: 600;
+}
+
+.rail-count {
+  min-width: 24px;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--vigie-erreur) 26%, var(--vigie-noir));
+  color: var(--vigie-erreur);
+  font: 400 14px / 22px var(--vigie-police-data);
+  text-align: center;
+}
+
+.rail .rail-secondary {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: var(--filet-doux);
+}
+
+.rail .rail-secondary a {
+  min-height: 34px;
+  margin-bottom: 0;
+  color: var(--vigie-secondaire);
+  font-size: 15px;
+}
+
+.rail .rail-secondary a[aria-current="page"] {
+  color: var(--vigie-action);
+}
+
+.rail-ship {
+  flex: 0 1 180px;
+  width: 100%;
+  min-height: 0;
+  margin-top: auto;
+  object-fit: contain;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+
+.rail-status {
+  display: flex;
+  flex: none;
+  padding: 14px 10px 0;
+  border-top: var(--vigie-filet);
+  font-size: 14px;
+  line-height: 22px;
+  gap: 12px;
+}
+
+.status-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rail-status .status-dot {
+  margin-top: 7px;
+}
+
+.rail-veil {
+  display: none;
+}
+
+/* The engraving gives way before the links do. */
+@media (height <= 820px) {
+  .rail-ship {
+    display: none;
+  }
+
+  .rail-status {
+    margin-top: auto;
+  }
+}
+
+/* Header */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  min-height: var(--entete);
+  padding: 0 var(--vigie-marge);
+  border-bottom: var(--vigie-filet);
+  gap: 16px;
+}
+
+.topbar .menu-button {
+  display: none;
+}
+
+.topbar-place {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+}
+
+.topbar-place strong {
+  font-weight: 600;
+}
+
+.topbar-place img {
+  margin: 0 8px 0 -6px;
+}
+
+.topbar-page {
+  color: var(--vigie-secondaire);
+}
+
+.freshness {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  color: var(--vigie-secondaire);
+  font-size: 15px;
+  gap: 10px;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--vigie-marge);
+  border-bottom: 1px solid var(--vigie-accent);
+  background: color-mix(in srgb, var(--vigie-accent) 12%, var(--vigie-fond));
+  gap: 10px 24px;
+}
+
+.banner > p {
+  flex: 1 1 420px;
+}
+
+.banner > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.banner-error {
+  border-bottom-color: var(--vigie-erreur);
+  background: color-mix(in srgb, var(--vigie-erreur) 14%, var(--vigie-fond));
+}
+
+.shell-main > main {
+  display: grid;
+  max-width: 1660px;
+  margin: 0 auto;
+  padding: 30px var(--vigie-marge) 48px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vigie-gouttiere);
+}
+
+.shell-main {
+  min-width: 0;
+}
+
+/* Page */
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 16px 24px;
+}
+
+.page-title {
+  flex: 1 1 260px;
+}
+
+.page-title h1 {
+  font-size: var(--vigie-titre);
+  font-weight: 600;
+  line-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.page-title p {
+  max-width: 70ch;
+  margin-top: 4px;
+  color: var(--vigie-secondaire);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-error {
+  flex-basis: 100%;
+}
+
+.breadcrumb {
+  margin-bottom: -12px;
+  font-size: 15px;
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.04fr);
+  gap: var(--vigie-gouttiere);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vigie-gouttiere);
+}
+
+.column-main,
+.column-side,
+.query,
+.form {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vigie-gouttiere);
+}
+
+/* A list being replaced stays readable, and says that it is the previous one. */
+.refreshing {
+  opacity: 0.62;
+}
+
+.gate {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+}
+
+@media (width >= 1800px) {
+  :root {
+    --vigie-rail: 262px;
+    --vigie-marge: 52px;
+    --vigie-gouttiere: 26px;
+    --entete: 80px;
+  }
+}
+
+@media (width < 1200px) {
+  :root {
+    --vigie-marge: 24px;
+  }
+
+  .shell {
+    display: block;
+  }
+
+  .rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--vigie-panneau) var(--vigie-courbeEntree),
+      visibility var(--vigie-panneau);
+  }
+
+  .rail-open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .rail-veil {
+    position: fixed;
+    z-index: 30;
+    display: block;
+    border: 0;
+    background: color-mix(in srgb, var(--vigie-noir) 78%, transparent);
+    inset: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    background: var(--vigie-fond);
+  }
+
+  .topbar .menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (width < 1080px) {
+  .columns,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 768px) {
+  :root {
+    --vigie-marge: 20px;
+    --vigie-titre: 29px;
+    --vigie-gouttiere: 16px;
+    --entete: 60px;
+  }
+
+  .page-title h1 {
+    line-height: 38px;
+  }
+
+  .topbar {
+    gap: 10px;
+  }
+
+  .topbar-place img,
+  .topbar-place strong,
+  .topbar-separator,
+  .freshness-day,
+  .freshness > span:nth-child(2) {
+    display: none;
+  }
+
+  .topbar-page {
+    color: var(--vigie-texte);
+    font-weight: 600;
+  }
+
+  .shell-main > main {
+    padding-top: 22px;
+  }
+}

@@ -1,0 +1,43 @@
+/** Short names for the contracts generated from the OpenAPI schema. */
+import type { components } from "../api/schema";
+
+type Schemas = components["schemas"];
+
+export type SourceView = Schemas["SourceView"];
+export type SourceDetail = Schemas["SourceDetail"];
+export type SourceStatus = Schemas["SourceStatus"];
+export type SourceConfig = Schemas["SourceConfig"];
+export type CheckResult = Schemas["CheckResult"];
+export type CheckBrief = Schemas["CheckBrief"];
+export type CheckStatus = Schemas["CheckStatus"];
+export type CompactTimeline = Schemas["CompactTimeline"];
+export type SlotState = Schemas["SlotState"];
+export type SignalsView = Schemas["SignalsView"];
+export type SeriesPoint = Schemas["SeriesPoint"];
+export type UnobservedPeriod = Schemas["UnobservedPeriod"];
+export type MonitoringStatus = Schemas["MonitoringStatus"];
+export type MonitorState = Schemas["MonitorState"];
+export type JournalEntry = Schemas["JournalEntry"];
+export type JournalLevel = Schemas["JournalLevel"];
+export type JournalKind = Schemas["JournalKind"];
+export type Incident = Schemas["Incident"];
+export type IncidentState = Schemas["IncidentState"];
+export type IncidentCategory = Schemas["IncidentCategory"];
+export type Severity = Schemas["Severity"];
+export type Outcome = Schemas["Outcome"];
+export type DataFormat = Schemas["DataFormat"];
+export type SourceType = Schemas["SourceType"];
+export type SchemaMutation = Schemas["SchemaMutation"];
+export type MutationKind = Schemas["MutationKind"];
+export type SchemaSnapshot = Schemas["SchemaSnapshot"];
+export type FieldProfile = Schemas["FieldProfile"];
+export type StructureComparison = Schemas["StructureComparison"];
+export type SchemaView = Schemas["SchemaView"];
+export type BaselineBrief = Schemas["BaselineBrief"];
+export type ProtocolView = Schemas["ProtocolView"];
+export type ProtocolConfig = Schemas["ProtocolConfig"];
+export type ChecksConfig = Schemas["ChecksConfig"];
+export type ProbeResult = Schemas["ProbeResult"];
+export type ImportPreview = Schemas["ImportPreview"];
+export type DemoStatus = Schemas["DemoStatus"];
+export type ErrorInfo = Schemas["ErrorInfo"];

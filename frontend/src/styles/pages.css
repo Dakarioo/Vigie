@@ -1,0 +1,386 @@
+/* Home: the only immersive page. The text stays readable without the illustration. */
+
+.home {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  padding: clamp(28px, 5.8vh, 60px) clamp(22px, 7vw, 132px) clamp(24px, 5vh, 52px);
+  background: var(--vigie-noir);
+  grid-template-rows: auto 1fr auto;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.home-view {
+  position: absolute;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 72% center;
+}
+
+/* Darkens the side of the text, as on the mockup. */
+.home::before {
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--vigie-noir) 88%, transparent),
+    color-mix(in srgb, var(--vigie-noir) 46%, transparent) 46%,
+    transparent 66%
+  );
+  content: "";
+  inset: 0;
+}
+
+.home-mist {
+  position: absolute;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 70% 60%,
+    color-mix(in srgb, var(--vigie-gris) 55%, transparent),
+    transparent 70%
+  );
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-text {
+  align-self: center;
+  max-width: 640px;
+  padding: 32px 0;
+}
+
+.home-eyebrow {
+  color: var(--vigie-action);
+  font: 400 13px / 20px var(--vigie-police-data);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  word-spacing: 0.1em;
+}
+
+.home h1 {
+  margin: 30px 0 26px;
+  font: 500 clamp(38px, 4.7vw, 76px) / 1.15 var(--vigie-police-marque);
+}
+
+.home-text > p:not([class]) {
+  max-width: 540px;
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.42;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  gap: 14px;
+}
+
+.home-actions .button-secondary {
+  background: color-mix(in srgb, var(--vigie-noir) 62%, transparent);
+}
+
+.home-actions .button-secondary:hover {
+  background: var(--vigie-survol);
+}
+
+.home footer {
+  display: flex;
+  align-items: center;
+  color: var(--vigie-secondaire);
+  gap: 18px;
+}
+
+@keyframes mist {
+  from {
+    opacity: 0.8;
+    transform: translateX(-14px);
+  }
+}
+
+/* The mist clears once, when the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-mist {
+    animation: mist var(--vigie-brumeDuree) var(--vigie-courbeEntree);
+  }
+}
+
+/* The illustration is narrower: the text needs a darker background. */
+@media (768px <= width < 1080px) {
+  .home::before {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--vigie-noir) 92%, transparent),
+      color-mix(in srgb, var(--vigie-noir) 70%, transparent) 62%,
+      transparent
+    );
+  }
+
+  .home-text {
+    max-width: 56vw;
+  }
+}
+
+@media (width < 768px) {
+  .home-view {
+    object-position: 78% center;
+  }
+
+  .home::before {
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--vigie-noir) 96%, transparent) 46%,
+      color-mix(in srgb, var(--vigie-noir) 42%, transparent)
+    );
+  }
+
+  .home header img {
+    width: 150px;
+    height: auto;
+  }
+
+  .home-text {
+    align-self: end;
+  }
+
+  .home h1 {
+    margin: 18px 0;
+  }
+}
+
+/* Mutations */
+
+.comparison-choice > p {
+  max-width: 92ch;
+  margin-top: 14px;
+}
+
+.comparator-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.comparator tbody td,
+.comparator tbody th {
+  height: 46px;
+}
+
+.comparator tbody th {
+  font-weight: 400;
+}
+
+.comparator {
+  min-width: 560px;
+}
+
+.comparator tbody th {
+  min-width: 170px;
+}
+
+.tree-name {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+
+.tree-name[data-depth="1"] {
+  padding-left: 18px;
+}
+
+.tree-name[data-depth="2"] {
+  padding-left: 36px;
+}
+
+.tree-name[data-depth="3"] {
+  padding-left: 54px;
+}
+
+.tree-name[data-depth="4"] {
+  padding-left: 72px;
+}
+
+.tree-name[data-depth="5"] {
+  padding-left: 90px;
+}
+
+.tree-name[data-depth="6"] {
+  padding-left: 108px;
+}
+
+.change-warning {
+  background: var(--alerte-fond);
+}
+
+.change-error {
+  background: var(--danger-fond);
+}
+
+.change-info {
+  background: var(--info-fond);
+}
+
+.change {
+  margin: 2px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+}
+
+.change:hover,
+.change[aria-pressed="true"] {
+  border-color: currentcolor;
+}
+
+.change-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.before-after {
+  display: grid;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--vigie-noir);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 14px;
+}
+
+.before-after > span {
+  color: var(--vigie-accent);
+}
+
+.before-after > div {
+  overflow-wrap: anywhere;
+}
+
+.approve-changes {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* Configuration */
+
+.exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Texts */
+
+.prose {
+  max-width: 78ch;
+}
+
+article.prose {
+  display: block;
+}
+
+.prose > * + * {
+  margin-top: 16px;
+}
+
+.prose h2 {
+  margin-top: 40px;
+  scroll-margin-top: 80px;
+}
+
+.prose > h2:first-of-type {
+  margin-top: 28px;
+}
+
+.about {
+  max-width: none;
+}
+
+.about h2 {
+  margin-top: 0;
+}
+
+.about > p {
+  max-width: 78ch;
+}
+
+.prose h3 {
+  margin-top: 28px;
+}
+
+.prose p,
+.prose li {
+  line-height: 25px;
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  padding-left: 22px;
+  list-style: disc;
+  gap: 6px;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li::marker {
+  color: var(--vigie-accent);
+}
+
+.prose code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vigie-surface);
+}
+
+.contents {
+  position: sticky;
+  top: 24px;
+  padding-left: 24px;
+  border-left: var(--vigie-filet);
+}
+
+.contents h2 {
+  font-size: 16px;
+}
+
+.contents a {
+  display: block;
+  padding: 3px 0;
+  color: var(--vigie-secondaire);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--vigie-texte);
+  text-decoration: underline;
+}
+
+.about > img {
+  float: right;
+  margin: 0 0 12px 24px;
+}
+
+@media (width < 1080px) {
+  .contents {
+    position: static;
+    order: -1;
+  }
+}
+
+@media print {
+  .rail,
+  .topbar,
+  .page-actions,
+  .filters {
+    display: none;
+  }
+}
