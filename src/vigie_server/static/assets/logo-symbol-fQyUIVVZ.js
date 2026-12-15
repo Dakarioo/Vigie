@@ -1,0 +1,1 @@
+var e=`/assets/logo-symbol-BT1iVYdI.svg`;export{e as t};

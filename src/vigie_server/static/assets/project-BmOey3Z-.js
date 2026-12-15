@@ -1,0 +1,1 @@
+var e=`https://github.com/Dakarioo/Vigie`,t=`Antonin Cavory-Dupuis`;export{e as n,t};
