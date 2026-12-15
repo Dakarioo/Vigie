@@ -281,8 +281,24 @@ Branche `main`, sans réécriture d'historique. Les commits sont listés par `gi
 
 ## 30. Statut du push
 
-Dépôt distant vide avant cette phase. Publication en cours lors de la rédaction de cette version.
+Publié sur la branche `main` de <https://github.com/Dakarioo/Vigie> le 15 décembre 2026, sans push forcé. Le
+commit distant `c2492c2` a été comparé au commit local : ils sont identiques. L'installation par `pip` depuis le
+dépôt public a ensuite été vérifiée dans un environnement vierge.
 
 ## 31. Statut réel de la CI
 
-Aucune exécution au moment de la rédaction de cette version.
+[Première exécution](https://github.com/Dakarioo/Vigie/actions/runs/49587257363), sur le commit `c2492c2` :
+
+| Tâche | Résultat |
+| --- | --- |
+| Analyse et format | Réussie |
+| Tests, Ubuntu, Python 3.12 | Réussie |
+| Tests, Ubuntu, Python 3.14 | Réussie |
+| Tests, Windows, Python 3.12 | Réussie |
+| Paquet, Ubuntu et Windows | Réussie |
+| Tests, macOS, Python 3.12 | Non exécutée |
+
+GitHub n'a pas attribué de machine macOS dans le délai de 15 minutes et signale un manque de capacité. La tâche a
+été annulée sans exécuter aucune étape, ce qui marque l'exécution entière comme échouée. Cette première exécution
+ne dit donc rien de la compatibilité avec macOS. Les suivantes sont visibles dans l'onglet
+[Actions](https://github.com/Dakarioo/Vigie/actions) du dépôt.
