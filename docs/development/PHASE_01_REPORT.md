@@ -233,6 +233,7 @@ Les autres choix sont justifiés dans [docs/architecture](../architecture/README
 - Un changement progressif sous les seuils ou un changement d'unité n'est pas détecté.
 - Aucune notification n'est envoyée.
 - Vigie n'est pas conçu pour des milliers de sources.
+- La compatibilité avec macOS n'est pas vérifiée.
 
 ## 24. Dette technique éventuelle
 
@@ -248,6 +249,7 @@ Les autres choix sont justifiés dans [docs/architecture](../architecture/README
 - Évaluation des gravités et des seuils par défaut sur des sources réelles, pendant plusieurs semaines.
 - Relecture des textes français.
 - Vérification des conditions d'utilisation des sources publiques avant activation.
+- Exécution des tests sous macOS.
 
 ## 26. Instructions d'installation
 
@@ -300,5 +302,12 @@ dépôt public a ensuite été vérifiée dans un environnement vierge.
 
 GitHub n'a pas attribué de machine macOS dans le délai de 15 minutes et signale un manque de capacité. La tâche a
 été annulée sans exécuter aucune étape, ce qui marque l'exécution entière comme échouée. Cette première exécution
-ne dit donc rien de la compatibilité avec macOS. Les suivantes sont visibles dans l'onglet
-[Actions](https://github.com/Dakarioo/Vigie/actions) du dépôt.
+ne dit donc rien de la compatibilité avec macOS.
+
+La [deuxième exécution](https://github.com/Dakarioo/Vigie/actions/runs/49590738332), sur le commit `6e09024`, a
+donné les mêmes réussites sous Linux et Windows, avec la tâche macOS de nouveau en attente d'une machine. Le
+propriétaire du projet a alors décidé de retirer macOS de la CI, pour qu'un échec signale toujours un vrai
+problème. Aucun test n'a été supprimé.
+
+Les exécutions suivantes sont visibles dans l'onglet [Actions](https://github.com/Dakarioo/Vigie/actions) du
+dépôt.

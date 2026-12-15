@@ -22,7 +22,8 @@ uv run ruff format .
 uv run pytest --cov
 ```
 
-La CI exécute ces contrôles et refuse une couverture inférieure à 85 %.
+La CI exécute ces contrôles sous Linux et Windows et refuse une couverture inférieure à 85 %. macOS n'en fait
+pas partie : un retour d'exécution des tests sur ce système est bienvenu.
 
 ## Conventions
 

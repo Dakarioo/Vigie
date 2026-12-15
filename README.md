@@ -42,7 +42,8 @@ L'interface est une ligne de commande. Le moteur s'utilise aussi
 
 ## Installation
 
-Python 3.12 ou plus récent est nécessaire.
+Python 3.12 ou plus récent est nécessaire. Vigie est testé sous Linux et Windows. Il n'a pas été testé sous
+macOS.
 
 ```shell
 pip install git+https://github.com/Dakarioo/Vigie.git
