@@ -1,0 +1,81 @@
+# Sources publiques réelles, sans clé. Toutes sont désactivées : rien n'est interrogé à l'import.
+#
+#   vigie config import examples/public-sources.yaml
+#   vigie sources enable departements-francais
+#
+# Adresses vérifiées le 15 décembre 2026. Avant d'activer une source, relisez ses conditions
+# d'utilisation et gardez une fréquence raisonnable : une heure suffit largement ici.
+version: 1
+
+sources:
+  # API Découpage administratif (DINUM).
+  # Présentation : https://www.data.gouv.fr/dataservices/api-decoupage-administratif-api-geo
+  - id: departements-francais
+    name: Départements français
+    description: Référentiel stable. Toute variation de structure ou de volume est notable.
+    url: https://geo.api.gouv.fr/departements
+    format: json
+    protocol: structure
+    enabled: false
+    interval_seconds: 1d
+    checks:
+      volume:
+        min_records: 101
+        max_decrease_percent: 0
+
+  # Flux temps réel de l'USGS, préféré à l'API de recherche pour les usages automatisés.
+  # Documentation : https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
+  - id: seismes-usgs
+    name: Séismes de magnitude 2,5 et plus sur 24 heures
+    description: Flux régénéré en continu. Le nombre de séismes varie naturellement.
+    url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson
+    format: json
+    protocol: complet
+    enabled: false
+    interval_seconds: 1h
+    parsing:
+      records_path: $.features
+      total_path: $.metadata.count
+    checks:
+      volume:
+        max_decrease_percent: null
+      freshness:
+        enabled: true
+        method: field
+        path: $.metadata.generated
+        date_format: unix_ms
+        warning_age_seconds: 1h
+        critical_age_seconds: 6h
+
+  # Le même flux en CSV.
+  # Documentation : https://earthquake.usgs.gov/earthquakes/feed/v1.0/csv.php
+  - id: seismes-usgs-csv
+    name: Séismes de magnitude 2,5 et plus, version CSV
+    url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.csv
+    format: csv
+    protocol: structure
+    enabled: false
+    interval_seconds: 1h
+    checks:
+      volume:
+        max_decrease_percent: null
+
+  # Open-Meteo. Offre gratuite réservée aux usages non commerciaux, moins de 10 000 appels
+  # par jour, données sous licence CC BY 4.0 : https://open-meteo.com/en/terms
+  - id: meteo-paris
+    name: Prévisions de température à Paris
+    url: https://api.open-meteo.com/v1/forecast?latitude=48.85&longitude=2.35&hourly=temperature_2m&forecast_days=1
+    format: json
+    protocol: complet
+    enabled: false
+    interval_seconds: 1h
+    parsing:
+      records_path: $.hourly.time
+    checks:
+      volume:
+        min_records: 24
+      content:
+        # Durée de calcul de la réponse : elle change à chaque appel sans que les données changent.
+        volatile_paths: [$.generationtime_ms]
+      freshness:
+        enabled: false # l'API ne publie pas la date de ses données

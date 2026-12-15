@@ -1,0 +1,63 @@
+# Sources simulées et reproductibles, servies par « vigie demo serve » sur votre machine.
+#
+#   vigie demo serve                                  (premier terminal)
+#   vigie --config examples/local-demo.yaml init      (second terminal)
+#   vigie --config examples/local-demo.yaml config import examples/local-demo.yaml
+#   vigie --config examples/local-demo.yaml watch
+version: 1
+
+settings:
+  database: data/demo.db
+  log_file: data/logs/demo.log
+  # Seule exception au blocage des adresses locales : 127.0.0.1, sur ce port précis.
+  demo_server_port: 8765
+
+sources:
+  - name: Catalogue stable
+    url: http://127.0.0.1:8765/json/stable
+    format: json
+    protocol: complet
+    interval_seconds: 30
+
+  - name: Prix devenu texte
+    description: Le champ price passe d'un nombre à un texte à la troisième vérification.
+    url: http://127.0.0.1:8765/json/type-changed
+    format: json
+    protocol: structure
+    interval_seconds: 30
+
+  - name: Catalogue amputé
+    description: Le volume passe de 20 à 4 produits à la troisième vérification.
+    url: http://127.0.0.1:8765/json/volume-drop
+    format: json
+    protocol: structure
+    interval_seconds: 30
+
+  - name: Stations météo
+    description: Une colonne CSV est renommée à la troisième vérification.
+    url: http://127.0.0.1:8765/csv/columns-changed
+    format: csv
+    protocol: structure
+    interval_seconds: 30
+
+  - name: Service en panne
+    description: Trois échecs consécutifs, puis rétablissement.
+    url: http://127.0.0.1:8765/outage
+    format: json
+    protocol: disponibilite
+    interval_seconds: 30
+    retry:
+      max_attempts: 1
+
+  - name: Données périmées
+    url: http://127.0.0.1:8765/json/old
+    format: json
+    protocol: complet
+    interval_seconds: 60
+    checks:
+      freshness:
+        enabled: true
+        method: field
+        path: $.updated_at
+        warning_age_seconds: 1d
+        critical_age_seconds: 7d

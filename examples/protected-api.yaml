@@ -1,0 +1,34 @@
+# API protégée par un jeton et protocole personnalisé. Les adresses sont fictives.
+#
+# Le jeton reste dans une variable d'environnement. Vigie n'enregistre que son nom :
+#   PowerShell : $env:CATALOGUE_TOKEN = "..."
+#   Bash       : export CATALOGUE_TOKEN="..."
+version: 1
+
+protocols:
+  - id: catalogue-critique
+    name: Catalogue critique
+    description: Contrôle fréquent, sans tolérance sur les suppressions de champs.
+    extends: complet
+    interval_seconds: 5m
+    checks:
+      availability:
+        consecutive_failures: 1
+      schema:
+        severities:
+          field_removed: critical
+      volume:
+        max_decrease_percent: 10
+
+sources:
+  - id: catalogue-interne
+    name: Catalogue interne
+    url: https://api.example.org/v1/products
+    format: json
+    protocol: catalogue-critique
+    enabled: false
+    headers:
+      Authorization: Bearer ${CATALOGUE_TOKEN}
+    parsing:
+      records_path: $.items
+      total_path: $.total
