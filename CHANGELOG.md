@@ -19,13 +19,21 @@ Application web locale au-dessus du moteur. La ligne de commande reste entièrem
 - Exports de l'historique, des mutations et des incidents.
 - Contrôle de l'unicité du planificateur : `vigie watch` et l'application ne surveillent jamais la même base
   en même temps.
-- Identité visuelle du projet.
+- Identité visuelle du projet, avec l'inventaire de l'origine et des droits de ses ressources.
+- Démonstration interactive pour GitHub Pages : sept scénarios calculés par le moteur, sans serveur.
 
 ### Modifié
 
 - `vigie watch` refuse de démarrer si la base est déjà surveillée.
 - La base est mise à jour à la première ouverture (migration 0002, table `monitor_sessions`).
 - L'agent HTTP par défaut devient `Vigie/0.2`.
+
+### Corrigé
+
+- L'interface locale attendait le retour d'Internet pour relire ses données, alors que son serveur est sur la même
+  machine.
+- Les noms des sources se chevauchaient dans l'Horizon sur un écran étroit.
+- Sous Windows, fermer une page affichait une trace d'erreur dans le terminal.
 
 ## [0.1.0] - 2026-12-15
 

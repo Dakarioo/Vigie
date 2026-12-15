@@ -30,6 +30,17 @@ chaque modification. Ouvrez l'adresse affichée par Vigie. Les options sont tran
 L'interface livrée est compilée dans `src/vigie_server/static` et versionnée. Après une modification de
 `frontend/` ou de `METHODOLOGY.md`, lancez `npm run build` et ajoutez le résultat au commit.
 
+La même interface existe en deux versions, choisies à la compilation par `VITE_APP_MODE` :
+
+| Commande | Données | Résultat |
+| --- | --- | --- |
+| `npm run build` | Serveur local | `src/vigie_server/static`, versionné et inclus dans le paquet |
+| `npm run build:demo` | Fichiers enregistrés | `frontend/dist-demo`, jamais versionné, publié sur GitHub Pages |
+
+Les fichiers enregistrés se créent avec `uv run python scripts/generate_demo_data.py`, à la racine. Cette commande est
+nécessaire avant `npm test`, `npm run build:demo` et `npm run dev:demo`. Voir la
+[démonstration en ligne](docs/deployment/GITHUB_PAGES.md).
+
 Après une modification de l'API :
 
 ```shell
@@ -54,12 +65,15 @@ npm run format:check
 npm run typecheck
 npm run test:coverage
 npx playwright install chromium   # une seule fois
-npm run e2e
+npm run e2e                       # application locale
+npm run build:demo
+npm run e2e:demo                  # démonstration en ligne
 ```
 
 Les parcours `e2e` ouvrent l'application compilée, avec le vrai serveur et le vrai moteur, sur une source simulée.
+Les parcours `e2e:demo` ouvrent le site statique, servi comme par GitHub Pages.
 
-La CI exécute ces contrôles sous Linux et Windows et refuse une couverture Python inférieure à 85 %. macOS n'en fait
+La CI exécute ces contrôles sous Linux et Windows et refuse une couverture inférieure à 85 % pour Python, et à 85 % des lignes pour l'interface. macOS n'en fait
 pas partie : un retour d'exécution des tests sur ce système est bienvenu.
 
 ## Conventions
@@ -71,6 +85,14 @@ pas partie : un retour d'exécution des tests sur ce système est bienvenu.
 - Les tests n'appellent aucun service externe. Le serveur de démonstration (`vigie.demo.server`)
   simule les réponses, une horloge contrôlée simule le temps.
 - Les protections réseau ne se désactivent pas pour faire passer un test.
+
+## Publier une version
+
+1. Mettre à jour `src/vigie/__init__.py`, `frontend/package.json`, [CHANGELOG.md](CHANGELOG.md) et créer
+   `docs/releases/vX.Y.Z.md`.
+2. Vérifier que la CI du commit est verte.
+3. Pousser le tag `vX.Y.Z`. Le workflow « Version » construit le paquet, l'essaie dans un environnement vierge et crée la
+   version sur GitHub. Il ne remplace jamais une version existante et n'envoie rien à PyPI.
 
 ## Modifier le schéma de la base
 

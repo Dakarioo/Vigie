@@ -1,8 +1,8 @@
 # Mesures de performance
 
 Mesures réalisées le 15 décembre 2026 sur des sources simulées locales. Aucun service public n'a été sollicité.
-Les premières sections concernent le moteur et datent de la version 0.1.0. La dernière concerne
-[l'application web](#application-web), en version 0.2.0.
+Les premières sections concernent le moteur et datent de la version 0.1.0. Les deux dernières concernent
+[l'application web](#application-web) et la [démonstration en ligne](#démonstration-en-ligne), en version 0.2.0.
 
 Le moteur est mesuré avec [scripts/benchmark.py](../scripts/benchmark.py).
 
@@ -173,3 +173,44 @@ Une première ouverture transfère 740 à 920 Ko, sans compression puisque le se
 - Toutes les sources répondent de la même façon et n'ont ni mutation ni incident. Un historique varié coûterait
   davantage au journal.
 - Les historiques de 90 jours et les bases de plus de 180 Mo n'ont pas été mesurés.
+
+## Démonstration en ligne
+
+Mesures du 15 décembre 2026 avec [scripts/measure_demo.mjs](../scripts/measure_demo.mjs), sur la même machine.
+
+```shell
+cd frontend
+npm run build:demo
+node ../scripts/serve_demo.mjs          # dans un premier terminal
+node ../scripts/measure_demo.mjs
+```
+
+Conditions : site construit, servi avec compression sur la même machine, sept navigateurs Chrome neufs et sans cache,
+fenêtre de 1440 × 900. **Le réseau n'est pas compté** : sur Internet, les durées dépendent surtout de la connexion.
+
+| Mesure | Médiane | Maximum |
+| --- | ---: | ---: |
+| Accueil affiché | 182 ms | 227 ms |
+| Accueil vers l'Observatoire | 136 ms | 160 ms |
+| Première ouverture de Sources | 144 ms | 422 ms |
+| Première ouverture de Signaux | 254 ms | 272 ms |
+| Première ouverture de Mutations | 103 ms | 133 ms |
+| Incidents, Protocoles, retour à l'Observatoire | 43 à 48 ms | 62 ms |
+| Changement de scénario | 49 ms | 51 ms |
+| Mémoire JavaScript après la visite | 6 Mo | 6 Mo |
+
+| Transfert | Reçu | Requêtes |
+| --- | ---: | ---: |
+| Accueil | 670 Ko | 12 |
+| Visite des six modules et d'un second scénario | 841 Ko | 48 |
+
+| Contenu du site | Poids |
+| --- | ---: |
+| Total | 7,9 Mo |
+| Données enregistrées, 109 fichiers | 6,6 Mo, soit 450 Ko compressés |
+| JavaScript | 521 Ko, dont 399 Ko communs (126 Ko compressés) |
+| Illustrations | 488 Ko |
+| Polices | 256 Ko |
+| Feuille de style | 36 Ko |
+
+Seul l'état affiché est téléchargé. Les illustrations et les polices représentent l'essentiel du premier chargement.

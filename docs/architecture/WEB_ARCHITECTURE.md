@@ -141,9 +141,9 @@ courbe s'interrompt et le taux l'exclut. Chaque graphique propose un tableau des
 l'Observatoire place les sources par ordre alphabétique : leur position n'indique ni un lieu ni une distance, et
 la page le précise.
 
-## Démonstration
+## Démonstration locale
 
-La démonstration utilise le vrai moteur sur six sources simulées, avec sa base, son dossier temporaire et son
+La démonstration locale utilise le vrai moteur sur six sources simulées, avec sa base, son dossier temporaire et son
 serveur HTTP. Elle possède ses propres adresses (`/demo/…` et `/api/demo/v1/…`) : l'espace est choisi une fois par
 page chargée, ce qui empêche de mélanger les données.
 
@@ -171,12 +171,43 @@ risques restants sont décrits dans [SECURITY.md](../../SECURITY.md#application-
 | CSS simple avec les variables de l'identité | Une seule source pour les couleurs, aucune bibliothèque de composants à adapter |
 | Graphiques internes | Hachures, interruptions et tableaux associés sans contourner une bibliothèque |
 
-## Vers une présentation sur GitHub Pages
+## Deux distributions, une interface
 
-Aucun site n'est publié. L'architecture sépare déjà ce qui serait nécessaire : l'interface est une application
-statique, toutes les données passent par `src/api` et la démonstration a son propre espace. GitHub Pages n'exécute
-pas Python : une présentation en ligne devrait fournir des réponses enregistrées à la place de l'API. Les tests de
-l'interface utilisent déjà ce principe avec `src/test/recorded.json`.
+GitHub Pages n'exécute pas Python. La démonstration en ligne est donc la même application React, dont les requêtes
+lisent des fichiers calculés à l'avance par le moteur.
+
+```mermaid
+flowchart TB
+    UI[Pages et composants React] --> C[src/api/client.ts]
+    C -- "VITE_APP_MODE=local" --> L[api/local.ts]
+    C -- "VITE_APP_MODE=demo" --> D[api/demo/provider.ts]
+    L --> A[Serveur vigie app]
+    A --> E[Moteur et SQLite]
+    D --> J[Fichiers JSON du site]
+    G[scripts/generate_demo_data.py] -- "vrai moteur, vraie API" --> J
+```
+
+| | Version locale | Démonstration en ligne |
+| --- | --- | --- |
+| Construction | `npm run build` | `npm run build:demo` |
+| Dossier | `src/vigie_server/static` | `frontend/dist-demo` |
+| Données | API du serveur local | 12 états enregistrés, 109 fichiers |
+| Adresses | `/observatoire` | `/Vigie/#/observatoire`, l'état dans `?scenario=` |
+| Actualisation | Flux d'événements | Aucune, les heures sont celles des enregistrements |
+| Écriture | Oui | Refusée, avec un lien vers l'installation |
+
+- **Un seul point de choix.** `send()` envoie la requête au serveur ou aux enregistrements. Les pages ne connaissent
+  pas la différence, sauf pour les textes et les boutons propres à un mode. Le code de l'autre mode est retiré à la
+  compilation.
+- **Aucun calcul métier dans le navigateur.** Les états, les taux, les percentiles, les ordres de tri et les lignes CSV
+  viennent de l'API. La démonstration ne fait que filtrer, paginer et assembler.
+- **Parité vérifiée.** Le générateur enregistre aussi 117 réponses de référence. Les tests exigent que la démonstration
+  donne exactement les mêmes.
+- **Scénarios indépendants.** Chaque état prolonge une copie du même historique et a ses propres fichiers. Les réponses
+  identiques ne sont stockées qu'une fois. Une suite, comme l'acquittement d'un incident, est un autre état enregistré.
+- **Exports marqués.** Leur nom commence par `vigie-demonstration` et leur contenu indique sa provenance.
+
+La publication est décrite dans [GITHUB_PAGES.md](../deployment/GITHUB_PAGES.md).
 
 ## Voir aussi
 

@@ -80,6 +80,22 @@ sensible est refusée à la saisie.
 - L'option de développement `--dev-origin`, absente de l'aide, autorise une origine supplémentaire. Ne l'utilisez
   pas en usage normal.
 
+## Démonstration en ligne
+
+La démonstration publiée sur GitHub Pages est un ensemble de fichiers statiques. Elle n'a ni serveur, ni compte, ni
+secret, et n'accepte aucune modification.
+
+- Elle ne contient pas le code qui parle au serveur local, et le paquet ne contient pas la démonstration. Un contrôle
+  le vérifie avant chaque publication.
+- Sa politique de contenu n'autorise que ses propres fichiers. Elle ne peut contacter ni une source, ni `vigie app`
+  sur l'ordinateur du visiteur.
+- Ses données viennent de sources simulées. Le générateur refuse les adresses publiques, les chemins de la machine et
+  les valeurs qui ressemblent à un secret.
+- Les protections du serveur local n'ont pas été modifiées pour elle.
+
+GitHub, qui l'héberge, enregistre l'adresse IP des visiteurs à des fins de sécurité. GitHub Pages ne permet pas de
+choisir les en-têtes HTTP : la page peut donc être affichée dans un autre site.
+
 ## Secrets
 
 Les secrets se placent dans des variables d'environnement, référencées par `${NOM}`. Ils sont lus au
@@ -101,7 +117,7 @@ empreintes. Elle ne contient pas les données reçues. Deux points restent à co
 
 Ces fichiers sont exclus de Git par le `.gitignore` fourni.
 
-Vigie n'envoie aucune télémétrie et ne contacte que les sources configurées.
+Le logiciel n'envoie aucune télémétrie et ne contacte que les sources configurées.
 
 ## Limites connues
 

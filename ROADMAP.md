@@ -2,20 +2,22 @@
 
 | Phase | Contenu | État |
 | --- | --- | --- |
-| 01. Fondations et moteur | Collecte, contrôles, mutations, incidents, planification, historique, ligne de commande | Développée, voir le [rapport](docs/development/PHASE_01_REPORT.md) |
-| 02. Application web | API locale et interface graphique au-dessus du moteur | Développée, voir le [rapport](docs/development/PHASE_02_REPORT.md) |
-| 03. Audit et publication | Revue de sécurité et d'accessibilité, documentation finale, version publiée | Non commencée |
+| 01. Fondations et moteur | Collecte, contrôles, mutations, incidents, planification, historique, ligne de commande | Réalisée techniquement, voir le [rapport](docs/development/PHASE_01_REPORT.md) |
+| 02. Application web | API locale et interface graphique au-dessus du moteur | Réalisée techniquement, voir le [rapport](docs/development/PHASE_02_REPORT.md) |
+| Identité visuelle | Logo, illustrations, couleurs et typographies | Intégrée, voir les [droits](docs/design/ASSET_LICENSES.md) |
+| 03. Vérification et publication | Audit, démonstration en ligne, documentation finale, version publiée | Développée et testée, publication en cours, voir le [rapport](docs/development/FINAL_REPORT.md) |
 
-## Phase 03 : intentions
+## Maintenance
 
-Rien de ce qui suit n'est commencé. Ces choix restent à confirmer.
+Le développement prévu est terminé. Vigie entre en maintenance : corrections, dépendances et retours d'usage. Les
+[relectures humaines](AI_USAGE.md#validations-humaines-restantes) restent à faire.
 
-- Corrections issues de l'usage réel et des relectures humaines listées dans les rapports.
-- Revue de la sécurité du serveur local et de l'accessibilité avec un lecteur d'écran.
-- Validation de l'identité visuelle et des droits de ses ressources.
-- Présentation du projet sur GitHub Pages et publication d'une version.
+## Évolutions possibles
 
-## Hors périmètre à ce stade
+Rien de ce qui suit n'est commencé ni promis. Ces pistes dépendent des besoins du propriétaire du projet.
 
-Comptes utilisateurs, notifications externes, surveillance distribuée, connecteurs SQL, apprentissage
-automatique et hébergement cloud ne sont pas prévus dans les trois phases.
+- Notifications.
+- Connecteurs supplémentaires.
+- Surveillance de réseaux privés, avec une architecture sécurisée adaptée.
+- Améliorations statistiques.
+- Compatibilité vérifiée avec d'autres environnements, dont macOS.
