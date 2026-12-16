@@ -69,11 +69,11 @@ it("starts the demonstration again with new pages", async () => {
   const { open } = await import("../test/render");
   const { user } = open("/observatoire");
   await screen.findByRole("heading", { level: 1, name: "Observatoire" });
-  const before = server.count("GET", "/overview");
+  await waitFor(() => expect(server.count("GET", "/overview")).toBe(1));
   await user.click(screen.getByRole("button", { name: "Réinitialiser" }));
   expect(await screen.findByText("Préparation de la démonstration")).toBeInTheDocument();
   expect(await screen.findByRole("heading", { level: 1, name: "Observatoire" })).toBeVisible();
-  await waitFor(() => expect(server.count("GET", "/overview")).toBe(before + 1));
+  await waitFor(() => expect(server.count("GET", "/overview")).toBe(2));
 });
 
 it("reads the simulated data only, never the sources of the user", async () => {

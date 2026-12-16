@@ -130,8 +130,13 @@ export class Vigie {
     if (!child?.pid || child.exitCode !== null) return;
     const closed = new Promise((done) => child.once("exit", done));
     // On Windows, the command is a launcher: its children must be stopped with it.
-    if (windows) execFileSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
-    else child.kill("SIGINT");
+    if (windows) {
+      try {
+        execFileSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+      } catch {
+        // One of them may have ended by itself in the meantime. The end is awaited below anyway.
+      }
+    } else child.kill("SIGINT");
     await closed;
   }
 
