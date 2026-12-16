@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { open } from "../test/render";
@@ -147,4 +147,15 @@ describe("source page", () => {
     await user.click(within(dialog).getByRole("button", { name: /Supprimer/ }));
     await waitFor(() => expect(address()).toBe("/sources"));
   });
+});
+
+it("keeps both of two changes made before the page is displayed again", async () => {
+  serve();
+  const { address } = open("/sources?format=csv&etat=available");
+  const clear = await screen.findByRole("button", { name: "Effacer les filtres" });
+  act(() => {
+    clear.click();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "maree" } });
+  });
+  await waitFor(() => expect(address()).toBe("/sources?q=maree"));
 });
