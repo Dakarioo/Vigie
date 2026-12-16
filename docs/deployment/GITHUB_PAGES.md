@@ -8,7 +8,8 @@ aucune source n'est surveillée.
 
 ## Activer la publication
 
-À faire une seule fois, par le propriétaire du dépôt. Le jeton d'un workflow n'a pas le droit de le faire.
+Déjà fait sur ce dépôt le 16 décembre 2026. Ces étapes servent à une copie du projet ou après un retrait du site. Elles
+reviennent au propriétaire du dépôt, car le jeton d'un workflow n'a pas le droit de les faire.
 
 1. Ouvrir [Settings > Pages](https://github.com/Dakarioo/Vigie/settings/pages).
 2. Dans « Build and deployment », choisir la source **GitHub Actions**.
@@ -94,6 +95,6 @@ et dans Settings > General > Social preview.
 | Réglage | Valeur |
 | --- | --- |
 | Description | Logiciel open source de surveillance des sources de données, de détection des mutations et de gestion des incidents. |
-| Website | `https://dakarioo.github.io/Vigie/`, une fois le site vérifié |
+| Website | `https://dakarioo.github.io/Vigie/` |
 | Topics | `data-observability` `data-engineering` `api-monitoring` `data-quality` `schema-drift` `monitoring` `incident-management` `python` `fastapi` `react` `sqlite` `open-source` |
 | Social preview | [social-preview.jpg](social-preview.jpg) (195 Ko). L'original dépasse la limite de 1 Mo |

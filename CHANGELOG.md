@@ -4,7 +4,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 [versionnage sémantique](https://semver.org/lang/fr/). Avant la version 1.0, l'API Python et le
 schéma de configuration peuvent encore évoluer.
 
-## [0.2.0] - 2026-12-15
+## [0.2.0] - 2026-12-16
 
 Application web locale au-dessus du moteur. La ligne de commande reste entièrement utilisable.
 

@@ -5,7 +5,7 @@
 | 01. Fondations et moteur | Collecte, contrôles, mutations, incidents, planification, historique, ligne de commande | Réalisée techniquement, voir le [rapport](docs/development/PHASE_01_REPORT.md) |
 | 02. Application web | API locale et interface graphique au-dessus du moteur | Réalisée techniquement, voir le [rapport](docs/development/PHASE_02_REPORT.md) |
 | Identité visuelle | Logo, illustrations, couleurs et typographies | Intégrée, voir les [droits](docs/design/ASSET_LICENSES.md) |
-| 03. Vérification et publication | Audit, démonstration en ligne, documentation finale, version publiée | Développée et testée, publication en cours, voir le [rapport](docs/development/FINAL_REPORT.md) |
+| 03. Vérification et publication | Audit, démonstration en ligne, documentation finale, version publiée | Réalisée, voir la [démonstration](https://dakarioo.github.io/Vigie/) et le [rapport](docs/development/FINAL_REPORT.md) |
 
 ## Maintenance
 

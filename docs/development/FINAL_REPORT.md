@@ -8,9 +8,10 @@ l'application.
 ## 1. Résumé
 
 L'application locale est inchangée dans son périmètre et entièrement revérifiée. Une démonstration statique, construite à
-partir de la même interface et de résultats calculés par le vrai moteur, est prête pour GitHub Pages.
+partir de la même interface et de résultats calculés par le vrai moteur, est en ligne :
+<https://dakarioo.github.io/Vigie/>.
 
-La mise en ligne attend l'activation de GitHub Pages par le propriétaire. La version 0.2.0 sera publiée ensuite.
+La version 0.2.0 est publiée après la vérification de ce site.
 
 ## 2. État initial du dépôt
 
@@ -38,6 +39,7 @@ Même essai sur `a167c9d`, avec en plus tous les contrôles de la partie 19 : au
 | L'interface locale attendait le retour d'Internet pour relire ses données | Requêtes indépendantes de l'état du réseau, avec un test |
 | Entrées du journal omises quand plusieurs vérifications partagent le même instant, en limite de page. Révélé par la comparaison de la démonstration avec l'API, sous Windows en CI | Lecture complète du dernier instant, avec un test à toutes les tailles de page |
 | Deux filtres modifiés très vite : le premier changement était perdu. Révélé par la CI sur une machine lente | Modification à partir de l'adresse réelle, avec un test |
+| Dès le lendemain de l'enregistrement, chaque heure de la démonstration s'affichait avec sa date et cassait la mise en page. Constaté sur le site public | Le moment enregistré sert de présent, avec un test |
 | Noms des sources superposés dans l'Horizon en 390 px | Affichés seulement si la largeur le permet |
 | Trace d'erreur dans le terminal Windows à la fermeture d'une page | Cette erreur précise est ignorée, les autres restent signalées, avec un test |
 | Lien vers une définition de la méthodologie : le focus revenait au titre de la page | Focus placé sur la définition |
@@ -87,9 +89,9 @@ technologies, limites et licence. Les détails sont restés dans `docs/`.
 | Suite | Résultat | Couverture |
 | --- | --- | --- |
 | Python | 410 réussis, dont 384 antérieurs | 96,49 % |
-| Interface | 208 réussis, dont 64 antérieurs | 88,25 % des lignes, 74,42 % des branches |
+| Interface | 209 réussis, dont 64 antérieurs | 88,26 % des lignes, 74,48 % des branches |
 | Parcours sur l'application locale | 11 réussis | |
-| Parcours sur le site statique | 22 réussis | |
+| Parcours sur le site statique | 22 réussis, sur le site construit puis sur le site public | |
 
 Aucun test supprimé ou affaibli. Le seuil Python reste à 85 %. Un seuil a été ajouté pour l'interface : 85 % des lignes et
 des instructions, 78 % des fonctions, 72 % des branches.
@@ -111,16 +113,17 @@ Contrôle réalisé par la même IA que le code. **Ce n'est pas un audit indépe
 
 Les deux versions ont été regardées en 1440 × 900, 1920 × 1080, 1280 × 720 et 390 × 844, par l'IA, sur des captures. Deux
 défauts ont été trouvés et corrigés en 390 pixels. Sous 1500 pixels, la dernière colonne des sources ou des incidents
-pouvait être coupée : elle tient maintenant, de 1280 à 1920 pixels, dans les deux versions.
+pouvait être coupée : elle tient maintenant, de 1280 à 1920 pixels, dans les deux versions. Le site public a été regardé
+à son tour, ce qui a révélé le défaut de date de la partie 5.
 
 Accessibilité : règles automatiques axe (WCAG 2.2 AA) sans erreur sur chaque écran des deux versions, parcours au clavier
 et mouvement réduit testés. Aucune conformité complète n'est annoncée, et aucun lecteur d'écran n'a été utilisé.
 
 ## 18. Performances
 
-Démonstration, sans compter le réseau : accueil en 182 ms, modules en 43 à 254 ms, changement de scénario en 49 ms.
-L'accueil transfère 670 Ko. Conditions et détails dans [les mesures](../benchmarks.md#démonstration-en-ligne). Les mesures
-de l'application locale n'ont pas été refaites.
+Site public, en médiane depuis le poste de développement : accueil en 531 ms, modules en 69 à 268 ms, changement de
+scénario en 127 ms. L'accueil transfère 672 Ko. Conditions et détails dans
+[les mesures](../benchmarks.md#démonstration-en-ligne). Les mesures de l'application locale n'ont pas été refaites.
 
 ## 19. Mode local
 
@@ -131,9 +134,16 @@ propre en 0,5 seconde.
 
 ## 20. GitHub Pages
 
-Pages n'est pas encore activé sur le dépôt : l'adresse publique répondait 404 au début de la phase. Cette activation
-demande les droits du propriétaire, qu'aucun outil disponible ici ne possède. Les étapes sont dans
-[GITHUB_PAGES.md](../deployment/GITHUB_PAGES.md#activer-la-publication).
+Pages a été activé par le propriétaire le 16 décembre 2026. Le workflow
+[construit, publie puis vérifie](https://github.com/Dakarioo/Vigie/actions/runs/49744197214) le site. Contrôles refaits
+depuis le poste de développement :
+
+- la page répond 200 en HTTPS, l'adresse en HTTP y renvoie et aucun cookie n'est posé ;
+- la page servie est identique, octet pour octet, à celle du build local ;
+- les 22 parcours réussissent à l'adresse publique ;
+- aucune requête ne sort du site.
+
+Mode d'emploi dans [GITHUB_PAGES.md](../deployment/GITHUB_PAGES.md).
 
 ## 21. Paquet
 
@@ -142,18 +152,18 @@ correspondance dans leur contenu.
 
 ## 22. CI
 
-[10 tâches sur 10 réussies](https://github.com/Dakarioo/Vigie/actions/runs/49735073058) sur `a167c9d` : Linux et Windows,
-Python 3.12 et 3.14. La démonstration est aussi
-[construite et testée](https://github.com/Dakarioo/Vigie/actions/runs/49735073075) par son propre workflow.
+[10 tâches sur 10 réussies](https://github.com/Dakarioo/Vigie/actions/runs/49744197265) sur `981fea6`, dernier commit de
+code : Linux et Windows, Python 3.12 et 3.14.
 
-Trois passages précédents avaient échoué. Ils ont révélé deux défauts du produit (journal et filtres, partie 5) et trois
-tests qui supposaient une machine rapide. Les suites ont ensuite été répétées sur une machine volontairement surchargée :
-5 fois pour l'interface et les parcours en ligne, 4 fois pour les parcours locaux, sans échec.
+Pendant la phase, trois passages avaient échoué. Ils ont révélé deux défauts du produit (journal et filtres, partie 5) et
+trois tests qui supposaient une machine rapide. Les suites ont ensuite été répétées sur une machine volontairement
+surchargée : 5 fois pour l'interface et les parcours en ligne, 4 fois pour les parcours locaux, sans échec.
 
 ## 23 et 24. Version et publication
 
-La version déclarée est 0.2.0 dans le paquet, l'interface et le journal. Aucun tag ni aucune version GitHub n'existe
-encore. La publication attend que la démonstration en ligne soit accessible.
+La version est 0.2.0 dans le paquet, l'interface et le journal. Le tag `v0.2.0` déclenche un workflow qui relance les
+tests, construit le paquet, l'essaie dans deux environnements vierges et crée la
+[version GitHub](https://github.com/Dakarioo/Vigie/releases/tag/v0.2.0). Rien n'est publié sur PyPI.
 
 ## 25. Commits
 
@@ -168,6 +178,8 @@ encore. La publication attend que la démonstration en ligne soit accessible.
 | `35ec329` | Entrées simultanées du journal |
 | `5d2ef5c`, `a167c9d` | Tests indépendants de la vitesse de la machine |
 | `4c3b436` | Filtres modifiés très vite |
+| `6ec31de` | Colonnes coupées sur un petit écran d'ordinateur |
+| `981fea6` | Dates de la démonstration après le jour de l'enregistrement |
 
 ## 26. Limites connues
 
@@ -186,8 +198,11 @@ encore. La publication attend que la démonstration en ligne soit accessible.
 
 ## 28. Blocages
 
-Activation de GitHub Pages et réglages de présentation du dépôt, réservés au propriétaire.
+Aucun blocage technique. Restent réservés au propriétaire, faute d'accès aux réglages du dépôt : la description, le site
+web, les sujets et l'image de partage. Les valeurs sont prêtes dans
+[GITHUB_PAGES.md](../deployment/GITHUB_PAGES.md#présentation-du-dépôt).
 
 ## 29. Statut final
 
-Logiciel et démonstration prêts et testés. Mise en ligne et version publiée en attente.
+Logiciel testé, démonstration en ligne et vérifiée. Le développement prévu est terminé. Les validations humaines de la
+partie 27 restent à faire.

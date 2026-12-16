@@ -185,24 +185,26 @@ node ../scripts/serve_demo.mjs          # dans un premier terminal
 node ../scripts/measure_demo.mjs
 ```
 
-Conditions : site construit, servi avec compression sur la même machine, sept navigateurs Chrome neufs et sans cache,
-fenêtre de 1440 × 900. **Le réseau n'est pas compté** : sur Internet, les durées dépendent surtout de la connexion.
+Conditions : sept navigateurs Chrome neufs et sans cache, fenêtre de 1440 × 900. Le site est mesuré deux fois : servi
+avec compression sur la même machine, donc sans réseau, puis à son adresse publique le 16 décembre. **Les durées
+publiques dépendent de la connexion utilisée** et changeront ailleurs.
 
-| Mesure | Médiane | Maximum |
-| --- | ---: | ---: |
-| Accueil affiché | 182 ms | 227 ms |
-| Accueil vers l'Observatoire | 136 ms | 160 ms |
-| Première ouverture de Sources | 144 ms | 422 ms |
-| Première ouverture de Signaux | 254 ms | 272 ms |
-| Première ouverture de Mutations | 103 ms | 133 ms |
-| Incidents, Protocoles, retour à l'Observatoire | 43 à 48 ms | 62 ms |
-| Changement de scénario | 49 ms | 51 ms |
-| Mémoire JavaScript après la visite | 6 Mo | 6 Mo |
+| Mesure | Sans réseau, médiane | Maximum | Site public, médiane | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Accueil affiché | 182 ms | 227 ms | 531 ms | 1 127 ms |
+| Accueil vers l'Observatoire | 136 ms | 160 ms | 268 ms | 308 ms |
+| Première ouverture de Sources | 144 ms | 422 ms | 160 ms | 170 ms |
+| Première ouverture de Signaux | 254 ms | 272 ms | 183 ms | 486 ms |
+| Première ouverture de Mutations | 103 ms | 133 ms | 128 ms | 177 ms |
+| Première ouverture d'Incidents et de Protocoles | 43 à 48 ms | 62 ms | 125 à 136 ms | 259 ms |
+| Retour à l'Observatoire | 43 à 48 ms | 62 ms | 69 ms | 94 ms |
+| Changement de scénario | 49 ms | 51 ms | 127 ms | 250 ms |
+| Mémoire JavaScript après la visite | 6 Mo | 6 Mo | 6 Mo | 6 Mo |
 
 | Transfert | Reçu | Requêtes |
 | --- | ---: | ---: |
-| Accueil | 670 Ko | 12 |
-| Visite des six modules et d'un second scénario | 841 Ko | 48 |
+| Accueil | 670 Ko (672 Ko sur le site public) | 12 |
+| Visite des six modules et d'un second scénario | 841 Ko (845 Ko sur le site public) | 48 |
 
 | Contenu du site | Poids |
 | --- | ---: |

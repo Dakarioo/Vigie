@@ -2,8 +2,8 @@
 
 # Vigie
 
-**Démonstration en ligne :** sa publication sur GitHub Pages est en préparation. En attendant, `vigie app --demo`
-l'ouvre sur votre ordinateur, avec des données simulées.
+**[Découvrir la démonstration en ligne](https://dakarioo.github.io/Vigie/)**, sans installation. Ses données sont
+simulées.
 
 ## Présentation
 
