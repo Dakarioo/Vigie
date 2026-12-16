@@ -32,6 +32,7 @@ Application web locale au-dessus du moteur. La ligne de commande reste entièrem
 
 - L'interface locale attendait le retour d'Internet pour relire ses données, alors que son serveur est sur la même
   machine.
+- Le journal pouvait omettre des entrées quand plusieurs vérifications avaient lieu au même instant, en limite de page.
 - Les noms des sources se chevauchaient dans l'Horizon sur un écran étroit.
 - Sous Windows, fermer une page affichait une trace d'erreur dans le terminal.
 

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, literal, select
 from sqlalchemy.orm import Session
 
 from vigie.models.enums import (
@@ -94,22 +94,34 @@ def read_journal(
 ) -> JournalPage:
     """Most recent entries first. Entries of the same instant are never split between pages."""
     wanted = kinds or set(JournalKind)
-    entries: list[JournalEntry] = []
-    for kind, reader in _READERS.items():
-        if kind in wanted:
-            entries += reader(session, before, source_id, limit + 1)
+    readers = [reader for kind, reader in _READERS.items() if kind in wanted]
+    entries = [entry for reader in readers for entry in reader(session, before, source_id, limit)]
     entries.sort(key=lambda entry: (entry.at, _ORDER[entry.kind], entry.id), reverse=True)
-    if len(entries) <= limit:
+    if len(entries) < limit:
         return JournalPage(entries=entries, next_before=None)
     last = entries[limit - 1].at
-    page = entries[:limit] + [entry for entry in entries[limit:] if entry.at == last]
-    return JournalPage(entries=page, next_before=last if len(page) < len(entries) else None)
+    older = any(reader(session, last, source_id, 1) for reader in readers)
+    return JournalPage(
+        entries=[entry for entry in entries if entry.at >= last],
+        next_before=last if older else None,
+    )
 
 
 def _bounded(query: Any, column: Any, before: datetime | None, limit: int) -> Any:
+    """Most recent rows, at least « limit » of them: those of the last instant are all kept."""
     if before is not None:
         query = query.where(column < before)
-    return query.order_by(column.desc()).limit(limit)
+    oldest = (
+        query.with_only_columns(column, maintain_column_froms=True)
+        .order_by(column.desc())
+        .offset(limit - 1)
+        .limit(1)
+        .correlate(None)
+        .scalar_subquery()
+    )
+    # Fewer rows than the limit: no bound. Written as one comparison to keep the use of the index.
+    bound = func.coalesce(oldest, literal(datetime(1, 1, 1, tzinfo=UTC), column.type))
+    return query.where(column >= bound).order_by(column.desc())
 
 
 def _checks(
@@ -165,11 +177,9 @@ def _mutations(
     )
     if source_id:
         query = query.where(SchemaChangeRow.source_id == source_id)
-    if before is not None:
-        query = query.where(SchemaChangeRow.detected_at < before)
     entries = []
     for run_id, source, name, at, count, field, severities, first in session.execute(
-        query.order_by(SchemaChangeRow.detected_at.desc()).limit(limit)
+        _bounded(query, SchemaChangeRow.detected_at, before, limit)
     ):
         worst = max((Severity(value) for value in severities.split(",")), key=lambda s: s.rank)
         changes = field if count == 1 else f"{count} écarts"

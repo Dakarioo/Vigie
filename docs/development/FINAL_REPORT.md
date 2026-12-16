@@ -34,6 +34,7 @@ Sur `0b3e5ae`, dans un environnement neuf et sans Node.js : clone, puis `pip ins
 | Défaut | Correction |
 | --- | --- |
 | L'interface locale attendait le retour d'Internet pour relire ses données | Requêtes indépendantes de l'état du réseau, avec un test |
+| Entrées du journal omises quand plusieurs vérifications partagent le même instant, en limite de page. Révélé par la comparaison de la démonstration avec l'API, sous Windows en CI | Lecture complète du dernier instant, avec un test à toutes les tailles de page |
 | Noms des sources superposés dans l'Horizon en 390 px | Affichés seulement si la largeur le permet |
 | Trace d'erreur dans le terminal Windows à la fermeture d'une page | Cette erreur précise est ignorée, les autres restent signalées, avec un test |
 | Lien vers une définition de la méthodologie : le focus revenait au titre de la page | Focus placé sur la définition |
@@ -82,8 +83,8 @@ technologies, limites et licence. Les détails sont restés dans `docs/`.
 
 | Suite | Résultat | Couverture |
 | --- | --- | --- |
-| Python | 407 réussis, dont 384 antérieurs | 96,49 % |
-| Interface | 207 réussis, dont 64 antérieurs | 88,25 % des lignes, 74,48 % des branches |
+| Python | 410 réussis, dont 384 antérieurs | 96,49 % |
+| Interface | 207 réussis, dont 64 antérieurs | 88,25 % des lignes, 74,42 % des branches |
 | Parcours sur l'application locale | 11 réussis | |
 | Parcours sur le site statique | 22 réussis | |
 

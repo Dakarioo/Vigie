@@ -271,3 +271,34 @@ async def test_paginated_queries(
             get_check(session, "chk_missing")
         with pytest.raises(NotFoundError):
             get_mutation(session, 999)
+
+
+@pytest.mark.parametrize("kinds", [None, {JournalKind.CHECK}, {JournalKind.MUTATION}])
+async def test_journal_loses_nothing_when_verifications_are_simultaneous(
+    engine: VigieEngine,
+    clock: FakeClock,
+    add_source: AddSource,
+    server: DemoServer,
+    kinds: set[JournalKind] | None,
+) -> None:
+    before_change, after_change = ({"items": [{"price": price}]} for price in (1, "1"))
+    names = [f"source-{number}" for number in range(5)]
+    for name in names:
+        server.add(f"/{name}", json_step(before_change), json_step(after_change))
+        add_source(f"/{name}", name, protocol="structure")
+    for _ in range(3):  # the five sources share the same instant, to the microsecond
+        for name in names:
+            await engine.check_source(name)
+        clock.advance(minutes=5)
+    with engine.database.read() as session:
+        every = [entry.id for entry in read_journal(session, kinds=kinds, limit=1000).entries]
+        assert len(every) >= 5
+        for limit in range(1, len(every) + 2):
+            seen, before, pages = [], None, 0
+            while pages <= len(every):
+                part = read_journal(session, before=before, kinds=kinds, limit=limit)
+                seen += [entry.id for entry in part.entries]
+                before, pages = part.next_before, pages + 1
+                if before is None:
+                    break
+            assert seen == every, f"{limit} entries per page"
