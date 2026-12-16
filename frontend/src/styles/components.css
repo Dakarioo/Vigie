@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   min-height: 42px;
-  padding: 0 16px;
+  padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: var(--vigie-rayon);
   background: none;
@@ -741,7 +741,7 @@ thead .cell-number .sort {
 
 .cell-action .button {
   min-height: 34px;
-  padding: 0 12px;
+  padding: 6px 12px;
   font-size: 15px;
 }
 

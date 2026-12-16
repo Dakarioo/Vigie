@@ -1,0 +1,1 @@
+import{et as e}from"./index-BEvmvZ3V.js";e();

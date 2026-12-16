@@ -162,3 +162,12 @@ it("names the publisher, the host and the origin of the images", async () => {
   expect(screen.getByText(/^GitHub, Inc\., 88 Colin P\. Kelly Jr\. St\./)).toBeVisible();
   expect(screen.getByText(/images générées par IA/)).toBeVisible();
 });
+
+it("looks the same long after the recording", async () => {
+  vi.setSystemTime(new Date("2027-03-01T09:00:00Z"));
+  open("/observatoire");
+  await heading("Observatoire");
+  expect(await screen.findByText("13:57")).toBeVisible();
+  // The day is only written in full, where the moment of the recording is given.
+  expect(screen.queryByText(/15 déc\.(?!.2026)/)).toBeNull();
+});

@@ -1,3 +1,6 @@
+import { currentState } from "../api/demo/recorded";
+import { isRecorded } from "./space";
+
 /** French formatting. Every moment is displayed in UTC, like the engine stores it. */
 const options = { timeZone: "UTC" } as const;
 const time = new Intl.DateTimeFormat("fr-FR", { ...options, hour: "2-digit", minute: "2-digit" });
@@ -20,8 +23,11 @@ export const formatClock = (moment: Moment) => clock.format(at(moment));
 export const formatDay = (moment: Moment) => fullDay.format(at(moment));
 export const formatShortDay = (moment: Moment) => shortDay.format(at(moment));
 
+/** Day of reference: a recorded situation does not age. */
+const today = (): Moment => (isRecorded ? currentState().now : new Date());
+
 /** « 14:05 » today, « 12 déc. 14:05 » otherwise. */
-export function formatMoment(moment: Moment, now: Moment = new Date()): string {
+export function formatMoment(moment: Moment, now: Moment = today()): string {
   return formatDay(moment) === formatDay(now)
     ? formatTime(moment)
     : `${formatShortDay(moment)} ${formatTime(moment)}`;
