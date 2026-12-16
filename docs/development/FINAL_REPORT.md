@@ -195,7 +195,8 @@ wheel, l'archive source et leurs empreintes. Rien n'est publié sur PyPI.
 ## 27. Validations humaines restantes
 
 - Relire le code, en priorité `security` et les règles de détection.
-- Confirmer l'origine des illustrations et choisir la licence du logo et des images.
+- Choisir la licence du logo et des illustrations. Le propriétaire a confirmé le 16 décembre 2026 que les illustrations
+  viennent de son compte ChatGPT.
 - Essayer l'application avec un lecteur d'écran et avec de nouveaux utilisateurs.
 - Surveiller des sources réelles pendant plusieurs semaines.
 

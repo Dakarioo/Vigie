@@ -69,6 +69,7 @@ désormais conservée.
 - **Origine** : les deux images d'origine portent une signature C2PA qui indique « ChatGPT », « gpt-image » et la
   mention IPTC d'un contenu créé par un modèle. Les instructions utilisées sont conservées dans le dossier d'identité
   et n'indiquent aucune image fournie en entrée.
+- **Compte utilisé** : celui du propriétaire du projet, qui l'a confirmé le 16 décembre 2026.
 - **Adaptation** : découpe en six vignettes, réduction et conversion en WebP, qui ne conserve pas la signature.
 - **Droits** : les [conditions d'OpenAI pour l'Europe](https://openai.com/policies/eu-terms-of-use/), mises à jour le
   16 janvier 2026, attribuent à l'utilisateur les droits éventuels sur le résultat. Elles préviennent qu'un résultat
@@ -95,6 +96,6 @@ L'interface compilée contient sept bibliothèques sous licence MIT. Leurs notic
 
 ## Décisions du propriétaire
 
-- [ ] Confirmer que le compte utilisé pour les illustrations est bien le sien.
+- [x] Confirmer que le compte utilisé pour les illustrations est bien le sien (16 décembre 2026).
 - [ ] Choisir une licence pour le logo et les illustrations, par exemple CC BY 4.0, ou réserver leurs droits.
 - [ ] Faire rechercher la disponibilité du nom et du signe avant un usage commercial.
