@@ -34,6 +34,7 @@ Application web locale au-dessus du moteur. La ligne de commande reste entièrem
   machine.
 - Le journal pouvait omettre des entrées quand plusieurs vérifications avaient lieu au même instant, en limite de page.
 - Deux filtres modifiés très vite l'un après l'autre : le premier changement pouvait être perdu.
+- La dernière colonne des sources et des incidents était coupée sur un petit écran d'ordinateur.
 - Les noms des sources se chevauchaient dans l'Horizon sur un écran étroit.
 - Sous Windows, fermer une page affichait une trace d'erreur dans le terminal.
 

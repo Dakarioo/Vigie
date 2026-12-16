@@ -110,8 +110,8 @@ Contrôle réalisé par la même IA que le code. **Ce n'est pas un audit indépe
 ## 17. Audit visuel
 
 Les deux versions ont été regardées en 1440 × 900, 1920 × 1080, 1280 × 720 et 390 × 844, par l'IA, sur des captures. Deux
-défauts ont été trouvés et corrigés en 390 pixels. Reste un détail : en 1280 pixels, la dernière colonne du journal des
-incidents demande un défilement horizontal.
+défauts ont été trouvés et corrigés en 390 pixels. Sous 1500 pixels, la dernière colonne des sources ou des incidents
+pouvait être coupée : elle tient maintenant, de 1280 à 1920 pixels, dans les deux versions.
 
 Accessibilité : règles automatiques axe (WCAG 2.2 AA) sans erreur sur chaque écran des deux versions, parcours au clavier
 et mouvement réduit testés. Aucune conformité complète n'est annoncée, et aucun lecteur d'écran n'a été utilisé.

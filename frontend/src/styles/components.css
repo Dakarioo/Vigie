@@ -701,6 +701,31 @@ thead .cell-number .sort {
   overflow-wrap: anywhere;
 }
 
+/* Small laptop screens: every column stays visible, with longer titles on two lines. */
+@media (900px <= width < 1500px) {
+  thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+
+  .sort {
+    text-align: inherit;
+  }
+
+  .table th:not(:last-child),
+  .table td:not(:last-child) {
+    padding-right: 10px;
+  }
+
+  .cell-wrap {
+    min-width: 136px;
+  }
+
+  .cell-url {
+    max-width: 24ch;
+  }
+}
+
 .cell-select {
   width: 32px;
 }
