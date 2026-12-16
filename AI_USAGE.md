@@ -55,7 +55,7 @@ Aucune relecture humaine du code n'était terminée lors de la rédaction de ce 
 
 - relire les règles de détection et leurs gravités au regard d'un usage réel ;
 - relire le module `security`, en particulier `network.py`, et celui du serveur local ;
-- valider l'identité visuelle et choisir la licence du logo et des illustrations ;
+- valider l'identité visuelle ;
 - essayer l'interface avec un lecteur d'écran et avec des personnes qui ne la connaissent pas ;
 - surveiller quelques sources réelles pendant plusieurs semaines et évaluer les fausses alertes ;
 - vérifier le texte français de l'interface et de la documentation ;

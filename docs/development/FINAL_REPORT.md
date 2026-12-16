@@ -51,8 +51,8 @@ contrôles du mode local (partie 19) réussissent dans les deux cas.
 
 Inventaire complet dans [ASSET_LICENSES.md](../design/ASSET_LICENSES.md). Aucune ressource d'origine inconnue. Les polices
 sont sous OFL 1.1 et leurs notices sont distribuées. Les illustrations portent la signature d'un générateur d'images,
-dont les conditions attribuent le résultat à l'utilisateur. Le logo et les illustrations n'ont pas de licence de
-réutilisation : ce choix revient au propriétaire. Ce contrôle n'est pas un avis juridique.
+dont les conditions attribuent le résultat à l'utilisateur. Après la version 0.2.0, le propriétaire a réservé les
+droits du logo et placé les illustrations sous licence CC BY 4.0. Ce contrôle n'est pas un avis juridique.
 
 ## 7. Architecture Local et Demo
 
@@ -195,8 +195,6 @@ wheel, l'archive source et leurs empreintes. Rien n'est publié sur PyPI.
 ## 27. Validations humaines restantes
 
 - Relire le code, en priorité `security` et les règles de détection.
-- Choisir la licence du logo et des illustrations. Le propriétaire a confirmé le 16 décembre 2026 que les illustrations
-  viennent de son compte ChatGPT.
 - Essayer l'application avec un lecteur d'écran et avec de nouveaux utilisateurs.
 - Surveiller des sources réelles pendant plusieurs semaines.
 

@@ -117,7 +117,8 @@ export function AboutPage() {
           <Panel title="Ressources graphiques">
             <p>
               Le logo, les icônes et les motifs ont été dessinés pour Vigie avec l'assistance d'une
-              IA. Les illustrations sont des images générées par IA.{" "}
+              IA. Les droits du logo sont réservés. Les illustrations sont des images générées par
+              IA, sous licence CC BY 4.0.{" "}
               <External path="/blob/main/docs/design/ASSET_LICENSES.md">Origine et droits</External>
             </p>
           </Panel>

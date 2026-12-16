@@ -12,8 +12,8 @@ suivent les conditions indiquées ici.
 | Famille | Nature | Conditions | Statut |
 | --- | --- | --- | --- |
 | Polices | Open source, tierces | SIL Open Font License 1.1 | Redistribution permise, notices jointes |
-| Logo, symbole, icônes, motifs | Dessins SVG propres au projet, assistés par IA | Aucune licence de réutilisation accordée | Publication permise au propriétaire, licence à choisir |
-| Illustrations | Images générées par IA | Aucune licence de réutilisation accordée | Publication permise au propriétaire, licence à choisir |
+| Logo, symbole, icônes, motifs | Dessins SVG propres au projet, assistés par IA | Droits réservés | Décidé par le propriétaire pour le logo |
+| Illustrations | Images générées par IA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) | Décidé par le propriétaire |
 | Captures, image de partage | Compositions des éléments précédents | Celles de leurs éléments | Conforme |
 | Bibliothèques JavaScript | Logiciels tiers | MIT | Notices jointes |
 
@@ -55,6 +55,8 @@ désormais conservée.
   lettres du mot « VIGIE » sont des tracés propres au projet, pas une police convertie.
 - **Influences** : vocabulaire maritime commun (nid-de-pie, rose des vents). Les registres n'indiquent aucun
   logo ni site pris pour modèle.
+- **Droits** : réservés, par décision du propriétaire le 16 décembre 2026 pour le logo et son symbole. Les icônes et les
+  motifs n'ont pas reçu de licence de réutilisation et suivent la même règle.
 - **Non vérifié** : la disponibilité du nom et du signe comme marque.
 
 ## Illustrations
@@ -74,6 +76,9 @@ désormais conservée.
 - **Droits** : les [conditions d'OpenAI pour l'Europe](https://openai.com/policies/eu-terms-of-use/), mises à jour le
   16 janvier 2026, attribuent à l'utilisateur les droits éventuels sur le résultat. Elles préviennent qu'un résultat
   peut ressembler à celui d'une autre personne et interdisent de le présenter comme une œuvre humaine.
+- **Licence** : [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/deed.fr), par décision du propriétaire le 16 décembre
+  2026. Elle couvre les sept fichiers ci-dessus, y compris ceux de la version 0.2.0, dans la limite des droits qui
+  existent sur ces images.
 - **Présentation** : la page À propos et ce document indiquent que ces images sont générées par IA.
 - **Incertitude** : la protection d'une image générée par le droit d'auteur n'est pas acquise dans tous les pays.
 
@@ -91,11 +96,15 @@ L'interface compilée contient sept bibliothèques sous licence MIT. Leurs notic
 ## Réutiliser ces ressources
 
 - Les polices se réutilisent selon l'OFL.
-- Une copie du dépôt peut contenir le logo et les illustrations comme partie de Vigie. Aucune autre autorisation
-  n'est donnée à ce jour. Une version dérivée devrait utiliser son propre nom et ses propres visuels.
+- Les illustrations se partagent et s'adaptent, même à des fins commerciales, en citant leur auteur, la licence et les
+  modifications éventuelles. Par exemple : « Illustration de Vigie, Antonin Cavory-Dupuis, générée par IA,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) ».
+- Une copie du dépôt peut contenir le logo, les icônes et les motifs comme partie de Vigie. Aucune autre autorisation
+  n'est donnée. Une version dérivée devrait utiliser son propre nom et son propre logo.
+- Les captures et l'image de partage montrent le logo : la licence des illustrations ne s'étend pas à lui.
 
 ## Décisions du propriétaire
 
 - [x] Confirmer que le compte utilisé pour les illustrations est bien le sien (16 décembre 2026).
-- [ ] Choisir une licence pour le logo et les illustrations, par exemple CC BY 4.0, ou réserver leurs droits.
+- [x] Choisir les conditions du logo (droits réservés) et des illustrations (CC BY 4.0), le 16 décembre 2026.
 - [ ] Faire rechercher la disponibilité du nom et du signe avant un usage commercial.

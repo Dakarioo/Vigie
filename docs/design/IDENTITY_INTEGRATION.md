@@ -100,7 +100,7 @@ Le dossier d'identité présente ses choix comme des propositions. Leur intégra
 - [ ] La piste A (Nid-de-pie) et sa version réduite pour l'onglet.
 - [ ] Le degré de présence de la gravure et des accents en laiton.
 - [ ] Les trois familles de polices.
-- [ ] La licence et les conditions d'usage du logo et des illustrations.
+- [x] La licence et les conditions d'usage du logo et des illustrations (16 décembre 2026).
 - [ ] Le vert et le rose des graphiques, au regard du contrôle ci-dessus.
 - [ ] Les différences avec les maquettes listées plus haut.
 

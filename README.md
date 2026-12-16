@@ -105,5 +105,6 @@ L'historique reste sur votre machine, sans télémétrie. Le modèle de menace e
 Vigie est un projet d'Antonin Cavory-Dupuis. Voir [CONTRIBUTING.md](CONTRIBUTING.md), la [feuille de route](ROADMAP.md)
 et l'architecture du [moteur](docs/architecture/README.md) et de l'[application](docs/architecture/WEB_ARCHITECTURE.md).
 
-Le logiciel est sous licence [MIT](LICENSE). Les polices, le logo et les illustrations ont leurs propres conditions,
-décrites dans [docs/design/ASSET_LICENSES.md](docs/design/ASSET_LICENSES.md).
+Le logiciel est sous licence [MIT](LICENSE). Les illustrations, générées par IA, sont sous licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) et les droits du logo sont réservés. Les
+conditions de chaque ressource, polices comprises, sont dans [ASSET_LICENSES.md](docs/design/ASSET_LICENSES.md).
