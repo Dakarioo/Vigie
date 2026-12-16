@@ -12,7 +12,7 @@ suivent les conditions indiquées ici.
 | Famille | Nature | Conditions | Statut |
 | --- | --- | --- | --- |
 | Polices | Open source, tierces | SIL Open Font License 1.1 | Redistribution permise, notices jointes |
-| Logo, symbole, icônes, motifs | Dessins SVG propres au projet, assistés par IA | Droits réservés | Décidé par le propriétaire pour le logo |
+| Logo, symbole, icônes, motifs | Dessins SVG propres au projet, assistés par IA | Droits réservés | Décidé par le propriétaire |
 | Illustrations | Images générées par IA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) | Décidé par le propriétaire |
 | Captures, image de partage | Compositions des éléments précédents | Celles de leurs éléments | Conforme |
 | Bibliothèques JavaScript | Logiciels tiers | MIT | Notices jointes |
@@ -55,8 +55,8 @@ désormais conservée.
   lettres du mot « VIGIE » sont des tracés propres au projet, pas une police convertie.
 - **Influences** : vocabulaire maritime commun (nid-de-pie, rose des vents). Les registres n'indiquent aucun
   logo ni site pris pour modèle.
-- **Droits** : réservés, par décision du propriétaire le 16 décembre 2026 pour le logo et son symbole. Les icônes et les
-  motifs n'ont pas reçu de licence de réutilisation et suivent la même règle.
+- **Droits** : réservés pour le logo, son symbole, les icônes et les motifs, par décision du propriétaire le 16 décembre
+  2026.
 - **Non vérifié** : la disponibilité du nom et du signe comme marque.
 
 ## Illustrations
@@ -106,5 +106,6 @@ L'interface compilée contient sept bibliothèques sous licence MIT. Leurs notic
 ## Décisions du propriétaire
 
 - [x] Confirmer que le compte utilisé pour les illustrations est bien le sien (16 décembre 2026).
-- [x] Choisir les conditions du logo (droits réservés) et des illustrations (CC BY 4.0), le 16 décembre 2026.
+- [x] Choisir les conditions du logo, des icônes et des motifs (droits réservés) et des illustrations (CC BY 4.0), le
+  16 décembre 2026.
 - [ ] Faire rechercher la disponibilité du nom et du signe avant un usage commercial.
