@@ -13,6 +13,9 @@ export default defineConfig({
   ...local,
   testDir: "e2e/public",
   testIgnore: [],
+  // Right after a deployment, the host may refuse one file (503). Only the published site gets a
+  // second try, reported as flaky: the same journeys already passed on the build, without any.
+  retries: published ? 1 : 0,
   use: { ...local.use, baseURL: address },
   ...(!published && {
     webServer: {
