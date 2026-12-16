@@ -57,17 +57,15 @@ test("goes from the home page to six recorded sources", async ({ page }) => {
     page.getByRole("group", { name: "Sources surveillées" }).getByRole("link"),
   ).toHaveCount(6);
   await expect(page.getByText(/temps réel|Surveillance en cours/i)).toHaveCount(0);
-  // Every image and every font is really there.
-  expect(
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      const images = [...document.images].filter((image) => image.loading !== "lazy");
-      return [
-        images.every((image) => image.naturalWidth > 0),
-        document.fonts.check("16px 'Source Sans 3'"),
-      ];
-    }),
-  ).toEqual([true, true]);
+  // Every image and every font ends up really there.
+  const missing = () =>
+    page.evaluate(() => [
+      ...[...document.images]
+        .filter((image) => image.loading !== "lazy" && !image.naturalWidth)
+        .map((image) => image.src),
+      ...(document.fonts.check("16px 'Source Sans 3'") ? [] : ["Source Sans 3"]),
+    ]);
+  await expect.poll(missing).toEqual([]);
 });
 
 const SCENARIOS = [
