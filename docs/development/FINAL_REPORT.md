@@ -11,7 +11,7 @@ L'application locale est inchangée dans son périmètre et entièrement revéri
 partir de la même interface et de résultats calculés par le vrai moteur, est en ligne :
 <https://dakarioo.github.io/Vigie/>.
 
-La version 0.2.0 est publiée après la vérification de ce site.
+La [version 0.2.0](https://github.com/Dakarioo/Vigie/releases/tag/v0.2.0) a été publiée après la vérification de ce site.
 
 ## 2. État initial du dépôt
 
@@ -30,7 +30,8 @@ utilisés par les tests.
 Sur `0b3e5ae`, dans un environnement neuf et sans Node.js : clone, puis `pip install git+https://…`, puis
 `vigie --version`, `--help`, `init`, `status`, `demo run` et ouverture de l'application. Aucun échec.
 
-Même essai sur `a167c9d`, avec en plus tous les contrôles de la partie 19 : aucun échec.
+Même essai sur `1719de2`, le commit de la version 0.2.0, puis avec le paquet téléchargé depuis la version publiée. Les 30
+contrôles du mode local (partie 19) réussissent dans les deux cas.
 
 ## 5. Corrections
 
@@ -148,7 +149,7 @@ Mode d'emploi dans [GITHUB_PAGES.md](../deployment/GITHUB_PAGES.md).
 ## 21. Paquet
 
 Wheel de 1,1 Mo et archive source de 2 Mo. Ni démonstration en ligne, ni données enregistrées, ni fichier de
-correspondance dans leur contenu.
+correspondance dans leur contenu. Vérifié sur les fichiers publiés, dont les empreintes correspondent.
 
 ## 22. CI
 
@@ -161,9 +162,10 @@ surchargée : 5 fois pour l'interface et les parcours en ligne, 4 fois pour les 
 
 ## 23 et 24. Version et publication
 
-La version est 0.2.0 dans le paquet, l'interface et le journal. Le tag `v0.2.0` déclenche un workflow qui relance les
-tests, construit le paquet, l'essaie dans deux environnements vierges et crée la
-[version GitHub](https://github.com/Dakarioo/Vigie/releases/tag/v0.2.0). Rien n'est publié sur PyPI.
+La [version 0.2.0](https://github.com/Dakarioo/Vigie/releases/tag/v0.2.0) est publiée sur GitHub le 16 décembre 2026,
+depuis le tag `v0.2.0` placé sur `1719de2`. Son [workflow](https://github.com/Dakarioo/Vigie/actions/runs/49747622315) a
+relancé les tests, construit le paquet et essayé les deux fichiers dans des environnements vierges. Elle contient le
+wheel, l'archive source et leurs empreintes. Rien n'est publié sur PyPI.
 
 ## 25. Commits
 
@@ -180,6 +182,7 @@ tests, construit le paquet, l'essaie dans deux environnements vierges et crée l
 | `4c3b436` | Filtres modifiés très vite |
 | `6ec31de` | Colonnes coupées sur un petit écran d'ordinateur |
 | `981fea6` | Dates de la démonstration après le jour de l'enregistrement |
+| `1719de2` | Lien vers la démonstration, mesures du site public, version 0.2.0 |
 
 ## 26. Limites connues
 
@@ -204,5 +207,5 @@ web, les sujets et l'image de partage. Les valeurs sont prêtes dans
 
 ## 29. Statut final
 
-Logiciel testé, démonstration en ligne et vérifiée. Le développement prévu est terminé. Les validations humaines de la
+Logiciel testé, démonstration en ligne et vérifiée, version 0.2.0 publiée. Le développement prévu est terminé. Les validations humaines de la
 partie 27 restent à faire.
