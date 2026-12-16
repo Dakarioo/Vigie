@@ -29,6 +29,8 @@ utilisés par les tests.
 Sur `0b3e5ae`, dans un environnement neuf et sans Node.js : clone, puis `pip install git+https://…`, puis
 `vigie --version`, `--help`, `init`, `status`, `demo run` et ouverture de l'application. Aucun échec.
 
+Même essai sur `a167c9d`, avec en plus tous les contrôles de la partie 19 : aucun échec.
+
 ## 5. Corrections
 
 | Défaut | Correction |
@@ -140,7 +142,13 @@ correspondance dans leur contenu.
 
 ## 22. CI
 
-En attente du premier passage sur ces modifications.
+[10 tâches sur 10 réussies](https://github.com/Dakarioo/Vigie/actions/runs/49735073058) sur `a167c9d` : Linux et Windows,
+Python 3.12 et 3.14. La démonstration est aussi
+[construite et testée](https://github.com/Dakarioo/Vigie/actions/runs/49735073075) par son propre workflow.
+
+Trois passages précédents avaient échoué. Ils ont révélé deux défauts du produit (journal et filtres, partie 5) et trois
+tests qui supposaient une machine rapide. Les suites ont ensuite été répétées sur une machine volontairement surchargée :
+5 fois pour l'interface et les parcours en ligne, 4 fois pour les parcours locaux, sans échec.
 
 ## 23 et 24. Version et publication
 
@@ -149,7 +157,17 @@ encore. La publication attend que la démonstration en ligne soit accessible.
 
 ## 25. Commits
 
-Voir l'historique de `main` après `0b3e5ae`.
+| Commit | Contenu |
+| --- | --- |
+| `c1a3ee4` | Fermeture d'une page sous Windows |
+| `fd8274b` | Origine et droits des ressources graphiques |
+| `f3b08ea` | Génération des scénarios |
+| `f8315ad` | Interface pour les données enregistrées |
+| `a6cbd17` | Workflows de la démonstration et des versions |
+| `c0f533b` | README et documentation |
+| `35ec329` | Entrées simultanées du journal |
+| `5d2ef5c`, `a167c9d` | Tests indépendants de la vitesse de la machine |
+| `4c3b436` | Filtres modifiés très vite |
 
 ## 26. Limites connues
 
